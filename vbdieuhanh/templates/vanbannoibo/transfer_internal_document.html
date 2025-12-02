@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="content-wrapper container">
+
+    {# START: BREADCRUMB - PHẦN GÂY LỖI ĐÃ ĐƯỢC SỬA #}
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb" class="mt-3">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'role_redirect' %}">Trang chủ</a></li>
+                    {# 🌟 LỖI ĐÃ KHẮC PHỤC Ở ĐÂY #}
+                    <li class="breadcrumb-item"><a href="{% url 'vb_noi_bo_da_gui_view' %}">Văn bản nội bộ đã gửi</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Chuyển xử lý</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    {# END: BREADCRUMB #}
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <h2 class="page-title mb-3">CHUYỂN XỬ LÝ VĂN BẢN NỘI BỘ</h2>
+    <p class="lead">Văn bản ID: **{{ document.id }}** - Trích yếu: **{{ document.trich_yeu }}**</p>
+
+    <div class="card shadow mb-4">
+        <div class="card-body">
+            <form method="POST" action="" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label for="{{ transfer_form.noi_dung_xu_ly.id_for_label }}" class="form-label">Nội dung xử lý:</label>
+                    {{ transfer_form.noi_dung_xu_ly }}
+
+                    {% if transfer_form.noi_dung_xu_ly.errors %}
+                        <div class="text-danger small">{{ transfer_form.noi_dung_xu_ly.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label for="{{ transfer_form.file_kem_theo.id_for_label }}" class="form-label">Bổ sung thêm file:</label>
+                    {{ transfer_form.file_kem_theo }}
+
+                    {% if transfer_form.file_kem_theo.errors %}
+                        <div class="text-danger small">{{ transfer_form.file_kem_theo.errors }}</div>
+                    {% endif %}
+
+                    </div>
+
+                <hr>
+
+                <h6 class="mb-3 font-weight-bold text-gray-800">Đơn vị/cá nhân nhận trực tiếp</h6>
+                <table class="table table-bordered table-hover table-sm">
+                    <thead>
+                        <tr class="bg-primary text-white">
+                            <th>Phòng ban</th>
+                            <th>Tên nhân viên</th>
+                            <th>Chức vụ</th>
+                            <th style="width: 100px;">Xử lý chính</th>
+                            <th style="width: 100px;">Phối hợp xử lý</th>
+                            <th style="width: 100px;">Xem để biết</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for employee in all_employees %}
+                        <tr>
+                            <td>{{ employee.phong_ban.ten_phong_ban }}</td>
+                            <td>{{ employee.ho_ten }}</td>
+                            <td>{{ employee.chuc_vu }}</td>
+
+                            <td><input type="radio" name="xu_ly_chinh" value="{{ employee.pk }}" class="form-check-input"></td>
+                            <td><input type="checkbox" name="phoi_hop" value="{{ employee.pk }}" class="form-check-input"></td>
+                            <td><input type="checkbox" name="xem_de_biet" value="{{ employee.pk }}" class="form-check-input"></td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">Không tìm thấy nhân viên nào để chuyển xử lý.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <div class="d-flex justify-content-end mt-4">
+                    <a href="{% url 'vb_noi_bo_da_gui_view' %}" class="btn btn-secondary me-2">
+                        Hủy
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa-solid fa-share-square"></i> Chuyển xử lý
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock content %}

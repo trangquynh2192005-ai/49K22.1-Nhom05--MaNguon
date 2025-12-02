@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% block title %}Thêm phòng ban{% endblock %}
+{% block content %}
+
+
+<style>
+ body {
+   background-color: #b8def7;
+   font-family:'Montserrat', sans-serif;
+ }
+
+
+ /* Giảm khoảng trống hai bên */
+ .container {
+   width: 100%;
+   max-width: 100%;
+   margin: 0 auto;
+   padding: 0 10px; /* Giảm từ 40px → 10px để sát hai bên hơn */
+ }
+
+
+ .card {
+   background-color: #b8def7;
+   border: none;
+   border-radius: 12px;
+   padding: 20px 30px;
+ }
+
+
+ .btn-custom {
+   background-color: #2169ac;
+   color: white;
+   border: none;
+   border-radius: 8px;
+   padding: 6px 16px;
+ }
+
+
+ .btn-custom:hover {
+   background-color: #164b7d;
+ }
+
+
+ .form-control {
+   border-radius: 8px;
+   width: 100%;
+ }
+
+
+ .page-title {
+   font-family: 'Poppins', sans-serif;
+   color: #2169ac;
+   font-weight: 600;
+   display: flex;
+   align-items: center;
+ }
+
+
+ .page-title::before {
+   content: "←";
+   margin-right: 8px;
+   color: #2169ac;
+   font-weight: bold;
+ }
+
+
+.divider {
+       border-top: 3px solid #ffffff;
+       opacity: 1;
+       margin-top: 5px;
+       margin-bottom: 20px;
+ }
+
+
+ /* --- Bảng danh sách phòng ban (không có khung trắng) --- */
+ .table-container {
+   margin-top: 30px;
+   padding: 0;
+ }
+
+
+ .table th {
+   background-color: #2169ac;
+   color: #fff;
+   text-align: center;
+   vertical-align: middle;
+ }
+
+
+ .table td {
+   text-align: center;
+   vertical-align: middle;
+ }
+
+
+ .text-primary {
+   color: #2169ac !important;
+ }
+
+
+ .fw-bold {
+   font-weight: 600;
+ }
+</style>
+
+
+<body>
+ <div class="container mt-4">
+   <div class="card p-3">
+     <h4 class="page-title">Thêm phòng ban</h4>
+     <div class="divider mb-3"></div>
+
+
+     <!-- Form thêm phòng ban -->
+     <form method="POST">
+       {% csrf_token %}
+       {{ form.as_p }}
+       <button type="submit" class="btn btn-custom">Thêm</button>
+     </form>
+
+
+     {% if message %}
+     <p style="color:green; margin-top:10px;">{{ message }}</p>
+     {% endif %}
+
+
+     <!-- Bảng hiển thị danh sách phòng ban -->
+     <div class="table-container mt-4">
+       <h5 class="fw-bold text-primary mb-3">Danh sách phòng ban</h5>
+       <table class="table table-bordered table-striped align-middle">
+         <thead>
+           <tr>
+             <th>STT</th>
+             <th>Mã phòng ban</th>
+             <th>Tên phòng ban</th>
+             <th>Trưởng phòng</th>
+             <th>Số điện thoại</th>
+           </tr>
+         </thead>
+         <tbody>
+           {% for dept in departments %}
+           <tr>
+             <td>{{ forloop.counter }}</td>
+             <td>{{ dept.DepartmentID }}</td>
+             <td>{{ dept.DepartmentName }}</td>
+             <td>{{ dept.Manager }}</td>
+             <td>{{ dept.Phone }}</td>
+           </tr>
+           {% empty %}
+           <tr>
+             <td colspan="5" class="text-center text-muted">Chưa có phòng ban nào.</td>
+           </tr>
+           {% endfor %}
+         </tbody>
+       </table>
+     </div>
+
+
+   </div>
+ </div>
+</body>
+
+
+{% endblock %}
+
+
+

@@ -1,0 +1,309 @@
+{% extends 'base.html' %}
+{% block title %}Chuyển Xử Lý Văn Bản Đi{% endblock %}
+{% block content %}
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+.doc-wrapper {
+ width: 90%;
+ max-width: 1000px;
+ margin: 20px auto;
+ font-family: 'Inter', sans-serif;
+}
+
+
+
+
+.title {
+ text-align: center;
+ color: #1e40af; /* Màu xanh đậm */
+ margin-bottom: 20px;
+ font-weight: 700;
+ font-size: 1.75rem;
+}
+
+
+
+
+.card {
+ border: 1px solid #e5e7eb;
+ background: #fff;
+ margin-bottom: 20px;
+ border-radius: 0.5rem;
+ box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+}
+
+
+
+
+.card-header {
+ background: #eff6ff; /* Màu nền nhẹ */
+ padding: 12px 16px;
+ font-weight: 600;
+ color: #1e40af;
+ border-bottom: 1px solid #e5e7eb;
+ border-top-left-radius: 0.5rem;
+ border-top-right-radius: 0.5rem;
+}
+
+
+
+
+.card-body {
+ padding: 16px;
+}
+
+
+
+
+.form-group {
+ margin-bottom: 1rem;
+}
+
+
+
+
+.form-label {
+ font-weight: 600;
+ display: block;
+ margin-bottom: 0.5rem;
+}
+
+
+
+
+textarea, select {
+ width: 100%;
+ border: 1px solid #ccc;
+ border-radius: 0.375rem;
+ padding: 8px 12px;
+ box-sizing: border-box;
+ transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+
+
+
+textarea:focus, select:focus {
+ border-color: #3b82f6;
+ outline: 0;
+ box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+}
+
+
+
+
+.btn-primary {
+ background-color: #2169ac;
+ color: #fff;
+ padding: 10px 20px;
+ border-radius: 0.5rem;
+ font-weight: 600;
+ transition: background-color 0.2s;
+}
+
+
+
+
+.btn-primary:hover {
+ background-color: #164b7d;
+}
+
+
+
+
+.btn-outline-secondary {
+ border: 1px solid #ccc;
+ color: #4b5563;
+ padding: 10px 20px;
+ border-radius: 0.5rem;
+ font-weight: 600;
+ transition: background-color 0.2s;
+}
+
+
+
+
+.btn-outline-secondary:hover {
+ background-color: #f3f4f6;
+}
+
+
+
+
+.table-container {
+ overflow-x: auto;
+}
+
+
+
+
+.table {
+ min-width: 100%;
+ border-collapse: collapse;
+}
+
+
+
+
+.table th, .table td {
+ border: 1px solid #e5e7eb;
+ padding: 10px 12px;
+ text-align: center;
+}
+
+
+
+
+.table th {
+ background-color: #1e40af;
+ color: #fff;
+ font-weight: 600;
+}
+
+
+
+
+.table-info {
+ display: grid;
+ grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+ gap: 10px 20px;
+ padding: 10px 0;
+}
+.table-info p {
+ margin: 0;
+}
+.table-info b {
+ color: #1e40af;
+}
+</style>
+
+
+
+
+<div class="doc-wrapper">
+<h3 class="title">Chuyển xử lý Văn bản đi</h3>
+
+
+
+
+<!-- THÔNG TIN VĂN BẢN -->
+<div class="card">
+ <div class="card-header">Thông tin xử lý văn bản</div>
+ <div class="card-body">
+   <div class="table-info">
+      <p><b>Số ký hiệu:</b> {{ document.Symbol }}</p>
+      <p><b>Trích yếu:</b> {{ document.Abstract }}</p>
+      <p><b>Người nhận:</b> {{ document.Sender }}</p>
+      <p><b>Độ khẩn:</b> <span class="font-bold text-red-600">{{ document.Urgency }}</span></p>
+      <p><b>Ngày ban hành:</b> {{ document.IssuedDate|date:"d/m/Y" }}</p>
+<p><b>Ngày hết hiệu lực:</b> {{ document.ExpiredDate|default:"Không giới hạn"|date:"d/m/Y" }}</p>
+   </div>
+ </div>
+</div>
+
+
+
+
+
+
+
+
+<!-- FORM XỬ LÝ -->
+<form method="post" enctype="multipart/form-data" class="card">
+ {% csrf_token %}
+ <div class="card-header">Nội dung và Tệp đính kèm</div>
+ <div class="card-body">
+
+
+
+
+   <div class="form-group">
+      <!-- Giả định form.note là trường để nhập nội dung xử lý -->
+      <label for="{{ form.note.id_for_label }}" class="form-label">Nội dung xử lý:</label>
+      {{ form.note }}
+      <!-- Nếu bạn muốn hiển thị toàn bộ form, dùng {{ form.as_p }} thay thế -->
+      {% for field in form %}
+        {% if field.label_tag and field.name != 'note' %}
+           <div class="form-group">
+              <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}:</label>
+              {{ field }}
+              {% if field.errors %}<div class="text-red-500 text-sm mt-1">{{ field.errors }}</div>{% endif %}
+           </div>
+        {% endif %}
+      {% endfor %}
+   </div>
+
+
+
+
+
+
+
+
+   <div class="form-group">
+     <label class="form-label">File đính kèm gốc:</label>
+       {% if document.File %}
+          <a href="{{ document.File.url }}" target="_blank" class="text-blue-500 hover:underline">{{ document.File.name }}</a>
+       {% else %}
+         <span class="text-gray-500">Không có</span>
+       {% endif %}
+   </div>
+ </div>
+
+
+
+
+ <!-- BẢNG CHỌN ĐƠN VỊ NHẬN -->
+ <div class="card-header">Đơn vị/ Cá nhân nhận trực tiếp</div>
+ <div class="card-body table-container">
+     <table class="table">
+       <thead>
+         <tr>
+           <th>Phòng ban</th>
+           <th>Tên nhân viên</th>
+           <th>Chức vụ</th>
+           <th>Xử lý chính</th>
+           <th>Phối hợp xử lý</th>
+           <th>Xem để biết</th>
+         </tr>
+       </thead>
+
+
+       <tbody>
+        {% for profile in userprofiles %}
+        <tr>
+          {# userprofiles chứa các đối tượng UserProfile #}
+          <td>{{ profile.department|default:"(Chưa rõ)" }}</td>
+
+          {# Lấy tên đầy đủ #}
+          <td style="text-align:left;">{{ profile.last_name }} {{ profile.first_name }}</td>
+
+          {# Lấy tên chức vụ dịch sang tiếng Việt #}
+          <td>{{ profile.get_role_display }}</td>
+
+          {# Gửi ID UserProfile (PK) - Dùng profile.pk #}
+          <td><input type="radio" name="main_handler" value="{{ profile.pk }}" required></td>
+          <td><input type="checkbox" name="co_handler" value="{{ profile.pk }}"></td>
+          <td><input type="checkbox" name="view_only" value="{{ profile.pk }}"></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-muted text-center">Chưa có danh sách hồ sơ người dùng để phân công</td></tr>
+        {% endfor %}
+     </tbody>
+    </table>
+</div>
+
+
+
+
+
+
+
+
+ <div class="text-center p-4 flex justify-center gap-4">
+<button type="submit" class="btn btn-primary">Chuyển xử lý</button>
+   <a href="{% url 'detail_document_out' document.pk %}" class="btn btn-outline-secondary">Hủy</a>
+ </div>
+</form>
+</div>
+{% endblock %}

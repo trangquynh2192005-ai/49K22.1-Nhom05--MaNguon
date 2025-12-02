@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% block title %}Sửa nhân viên{% endblock %}
+{% block content %}
+
+
+<style>
+<style>
+ body {
+   background-color: #b8def7;
+   font-family:'Montserrat', sans-serif;
+ }
+
+
+ /* Giảm khoảng trống hai bên */
+ .container {
+   width: 100%;
+   max-width: 100%;
+   margin: 0 auto;
+   padding: 0 10px; /* Giảm từ 40px → 10px để sát hai bên hơn */
+ }
+
+
+ .card {
+   background-color: #b8def7;
+   border: none;
+   border-radius: 12px;
+   padding: 20px 30px;
+ }
+
+
+ .btn-custom {
+   background-color: #2169ac;
+   color: white;
+   border: none;
+   border-radius: 8px;
+   padding: 6px 16px;
+ }
+
+
+ .btn-custom:hover {
+   background-color: #164b7d;
+ }
+
+
+ .form-control {
+   border-radius: 8px;
+   width: 100%;
+ }
+
+
+.page-title {
+   font-family: 'Poppins', sans-serif;
+   color: #2169ac;
+   font-weight: 600;
+   display: flex;
+   align-items: center;
+ }
+
+
+ .page-title::before {
+   content: "←";
+   margin-right: 8px;
+   color: #1e63d0;
+   font-weight: bold;
+ }
+
+
+ .divider {
+   border-top: 2px solid #ffffff;
+   opacity: 0.6;
+   margin-top: 5px;
+   margin-bottom: 20px;
+ }
+
+
+ /* --- Bảng danh sách phòng ban (không có khung trắng) --- */
+ .table-container {
+   margin-top: 30px;
+   padding: 0;
+ }
+
+
+ .table th {
+   background-color: #2169ac;
+   color: #fff;
+   text-align: center;
+   vertical-align: middle;
+ }
+
+
+ .table td {
+   text-align: center;
+   vertical-align: middle;
+ }
+
+
+ .text-primary {
+   color: #2169ac !important;
+ }
+
+
+ .fw-bold {
+   font-weight: 600;
+ }
+</style>
+
+
+<body>
+ <div class="container mt-4">
+   <div class="card p-3">
+
+
+     <h4 class="page-title">Sửa thông tin nhân viên: {{ employee.EmployeeName }}</h4>
+     <div class="divider mb-3"></div>
+
+
+     {% for message in messages %}
+         <p style="color: {% if message.tags == 'error' %}red{% else %}green{% endif %}; margin-top:10px;">{{ message }}</p>
+     {% endfor %}
+
+
+     <form method="POST" enctype="multipart/form-data" action="{% url 'employee_edit' employee.pk %}">
+       {% csrf_token %}
+       {{ form.as_p }}
+       <button type="submit" class="btn btn-custom">Lưu thay đổi</button>
+       <a href="{% url 'them_nhan_vien' %}" class="btn btn-secondary">Hủy và Quay lại</a>
+     </form>
+
+
+   </div>
+ </div>
+</body>
+
+
+{% endblock %}
+

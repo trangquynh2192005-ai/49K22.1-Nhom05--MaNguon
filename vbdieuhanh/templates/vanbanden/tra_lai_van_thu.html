@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Trả lại Văn thư{% endblock %}
+{% block content %}
+
+<style>
+  /* ... (Giữ nguyên phần style đã cung cấp) ... */
+</style>
+
+<div class="doc-wrapper">
+  <h3 class="title">Trả lại Văn thư/Văn bản</h3>
+  <div class="divider"></div>
+
+  <div class="card">
+    <div class="card-header">Thông tin văn bản</div>
+    <div class="card-body">
+      <p><b>Số ký hiệu:</b> {{ van_ban.Symbol }}</p>
+      <p><b>Trích yếu:</b> {{ van_ban.Abstract }}</p>
+      <p><b>Người gửi:</b> {{ van_ban.Sender }}</p>
+      <p><b>Ngày ban hành:</b> {{ van_ban.IssuedDate|date:"d/m/Y" }}</p>
+    </div>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" class="card">
+    {% csrf_token %}
+    <div class="card-header">Lý do Trả lại/Yêu cầu Chỉnh sửa</div>
+    <div class="card-body">
+      {% if form.non_field_errors %}
+          {% for error in form.non_field_errors %}
+              <div class="alert alert-danger">{{ error }}</div>
+          {% endfor %}
+      {% endif %}
+
+      <div class="mb-3">
+        <label for="{{ form.ly_do_tra_lai.id_for_label }}" class="form-label"></label>
+        {{ form.ly_do_tra_lai }}
+        {% if form.ly_do_tra_lai.errors %}
+            <div class="text-danger small">{{ form.ly_do_tra_lai.errors }}</div>
+        {% endif %}
+
+        <label for="{{ form.file_dinh_kem.id_for_label }}" class="form-label mt-3">File đính kèm (Nếu có)</label>
+        {{ form.file_dinh_kem }}
+        {% if form.file_dinh_kem.errors %}
+            <div class="text-danger small">{{ form.file_dinh_kem.errors }}</div>
+        {% endif %}
+      </div>
+
+      <div class="text-center mb-3">
+        <button type="submit" class="btn btn-danger me-2">Gửi Yêu cầu Trả lại</button>
+        <a href="{% url 'document_income_list' %}" class="btn btn-secondary">Hủy</a>
+      </div>
+    </div>
+  </form>
+
+
+</div>
+
+{% endblock %}

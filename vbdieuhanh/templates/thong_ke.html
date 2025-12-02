@@ -1,0 +1,425 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* CSS TÙY CHỈNH CHO TRANG THỐNG KÊ */
+
+    /* MÀU NỀN CHUNG: Xanh dương nhạt (#c0e0f8) */
+    body, .content-wrapper {
+        background-color: #c0e0f8 !important;
+        padding-top: 20px;
+        color: #343a40;
+    }
+
+    /* TIÊU ĐỀ CHÍNH */
+    .new-main-title {
+        font-family: 'Poppins', sans-serif;
+        color: #2169ac;
+        margin-bottom: 20px;
+        font-weight: 600;
+        font-size: 24px;
+        margin-top: 0;
+    }
+
+    /* KHỐI STAT CARD */
+    .stat-card {
+        background-color: #fff;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        margin-bottom: 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        border-bottom: 4px solid transparent;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    /* Hiệu ứng Hover */
+    .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+    }
+
+    /* MÀU SỐ LIỆU */
+    .stat-number {
+        font-size: 3rem;
+        font-weight: 700;
+        color: #2169ac;
+        line-height: 1;
+        margin-bottom: 5px;
+    }
+    .stat-label {
+        font-size: 1rem;
+        color: #6c757d;
+        font-weight: 500;
+    }
+
+    /* Icon */
+    .stat-icon {
+        font-size: 1.5rem;
+        color: #2169ac;
+        margin-bottom: 10px;
+    }
+
+    /* Màu nhấn riêng biệt cho từng thẻ */
+    .stat-card.di-border {
+        border-bottom-color: #28a745;
+    }
+    .stat-card.den-border {
+        border-bottom-color: #dc3545;
+    }
+    .stat-card.noi-bo-border {
+        border-bottom-color: #ffc107;
+    }
+    .stat-card.tong-border {
+        border-bottom-color: #007bff;
+    }
+
+    /* Phong cách cho khối Biểu đồ */
+    .chart-card {
+        background-color: #fff;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        margin-top: 20px;
+        margin-bottom: 20px; /* Thêm margin bottom để cách phần dưới */
+    }
+    .chart-title {
+        font-weight: 600;
+        color: #495057;
+        font-size: 1.1rem;
+        margin-bottom: 15px;
+    }
+    .chart-container-area {
+        height: 350px; /* Chiều cao cố định cho biểu đồ */
+        width: 100%;
+    }
+
+    /* Khu vực Filter */
+    .filter-section {
+        background-color: #ffffff;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+        margin-bottom: 20px;
+    }
+    .filter-section .form-label {
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 5px;
+    }
+
+    /* Khu vực bảng */
+    .table-section-custom {
+        background-color: #ffffff;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+    }
+    .table-section-custom h5 {
+        background-color: #2169ac;
+        color: #fff;
+        padding: 15px 20px;
+        margin: 0;
+        font-weight: 600;
+    }
+    .table thead th {
+        background-color: #e9ecef;
+        color: #495057;
+        font-weight: 600;
+    }
+
+    /* Tăng độ dày cho số liệu trong bảng */
+    .table tbody td:nth-child(3),
+    .table tbody td:nth-child(4),
+    .table tbody td:nth-child(5) {
+        font-weight: 600;
+    }
+
+    /* Phong cách cho hàng tổng cộng */
+    .total-row {
+        font-weight: 700;
+        background-color: #f8f9fa;
+        border-top: 2px solid #2169ac;
+        color: #2169ac;
+    }
+
+    /* Nút Lọc Dữ Liệu */
+    .btn-tim-custom {
+        background-color: #2169ac;
+        border-color: #2169ac;
+        color: #fff;
+        padding: 8px 20px;
+        font-weight: 600;
+        min-width: 100px;
+        border-radius: 4px;
+        transition: background-color 0.2s;
+    }
+    .btn-tim-custom:hover {
+        background-color: #174b7a;
+        border-color: #174b7a;
+    }
+</style>
+
+<div class="content-wrapper container-fluid">
+
+    <h2 class="new-main-title">HỆ THỐNG ĐANG CÓ:</h2>
+
+    {# PHẦN 1: STAT CARDS #}
+    <div class="row">
+
+        {# Văn bản đi #}
+        <div class="col-md-3">
+            <div class="stat-card di-border">
+                <i class="fas fa-paper-plane stat-icon"></i>
+                <div class="stat-number">{{ total_vb_di }}</div>
+                <div class="stat-label">Văn bản đi</div>
+            </div>
+        </div>
+
+        {# Văn bản đến #}
+        <div class="col-md-3">
+            <div class="stat-card den-border">
+                <i class="fas fa-inbox stat-icon"></i>
+                <div class="stat-number">{{ total_vb_den }}</div>
+                <div class="stat-label">Văn bản đến</div>
+            </div>
+        </div>
+
+        {# Văn bản nội bộ #}
+        <div class="col-md-3">
+            <div class="stat-card noi-bo-border">
+                <i class="fas fa-file-alt stat-icon"></i>
+                <div class="stat-number">{{ total_vb_noi_bo }}</div>
+                <div class="stat-label">Văn bản nội bộ</div>
+            </div>
+        </div>
+
+        {# Tổng Văn bản #}
+        <div class="col-md-3">
+            <div class="stat-card tong-border">
+                <i class="fas fa-database stat-icon"></i>
+                <div class="stat-number">{{ total_all_vb }}</div>
+                <div class="stat-label">Tổng Văn bản</div>
+            </div>
+        </div>
+    </div>
+
+    <hr>
+
+    {# PHẦN 2: BỘ LỌC #}
+    <div class="filter-section">
+        <form method="GET" class="row g-3">
+            <div class="col-md-4">
+                <label for="filter_phong_ban" class="form-label">Phòng ban</label>
+                <select class="form-select form-select-sm" id="filter_phong_ban" name="phong_ban">
+                    <option value="">Tất cả phòng ban</option>
+                    {% for dept in all_departments %}
+                        <option value="{{ dept.pk }}"
+                                {% if dept.pk|stringformat:'s' == selected_phong_ban %}selected{% endif %}>
+                            {{ dept.DepartmentName }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-8">
+                <label for="filter_ngay" class="form-label">Lọc theo Ngày</label>
+                <div class="input-group input-group-sm">
+                    <input type="date" class="form-control" name="ngay_start"
+                           value="{{ selected_ngay_start|default:'' }}">
+                    <span class="input-group-text">-</span>
+                    <input type="date" class="form-control" name="ngay_end"
+                           value="{{ selected_ngay_end|default:'' }}">
+                </div>
+            </div>
+            <div class="col-12 text-end">
+                <button type="submit" class="btn btn-tim-custom"><i class="fas fa-filter"></i> Lọc dữ liệu</button>
+            </div>
+        </form>
+    </div>
+
+    {# PHẦN 3: BẢNG THỐNG KÊ CHI TIẾT #}
+    <div class="table-section-custom">
+        <h5 class="mb-0">Thống kê chi tiết theo Phòng ban</h5>
+        <div class="table-responsive">
+            <table class="table table-striped table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th style="width: 50px;">STT</th>
+                        <th>Tên bộ phận</th>
+                        <th style="width: 150px;" class="text-center">Công văn đến</th>
+                        <th style="width: 150px;" class="text-center">Công văn đi</th>
+                        <th style="width: 150px;" class="text-center">Công văn nội bộ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in thong_ke_data %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ item.phong_ban }}</td>
+                        <td class="text-center">{{ item.vb_den }}</td>
+                        <td class="text-center">{{ item.vb_di }}</td>
+                        <td class="text-center">{{ item.vb_noi_bo }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center">Không tìm thấy dữ liệu thống kê nào theo điều kiện lọc.</td>
+                    </tr>
+                    {% endfor %}
+
+                    {# Hàng tổng cộng #}
+                    {% if thong_ke_data %}
+                    <tr class="total-row">
+                        <td></td>
+                        <td>TỔNG CỘNG</td>
+                        <td class="text-center">{{ total_table_vb_den }}</td>
+                        <td class="text-center">{{ total_table_vb_di }}</td>
+                        <td class="text-center">{{ total_table_vb_noi_bo }}</td>
+                    </tr>
+                    {% endif %}
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {# PHẦN 4: BIỂU ĐỒ (Đã di chuyển xuống dưới bảng và chia 2 cột) #}
+    <div class="row">
+
+        {# CỘT TRÁI: BIỂU ĐỒ ĐƯỜNG (Line Chart) - Thống kê theo tháng #}
+        <div class="col-md-6">
+            <div class="chart-card">
+                <h5 class="chart-title text-center">Biểu đồ tổng công văn trong năm {{ year_to_filter }}</h5>
+                <div class="chart-container-area">
+                    <canvas id="lineChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        {# CỘT PHẢI: BIỂU ĐỒ TRÒN (Pie Chart) - Phân bố Văn bản chung #}
+        <div class="col-md-6">
+            <div class="chart-card">
+                <h5 class="chart-title text-center">Phân bố Văn bản chung (Đã lọc)</h5>
+                <div class="chart-container-area">
+                    <canvas id="pieChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{# Nhúng thư viện Chart.js #}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.1/dist/chart.min.js"></script>
+
+<script>
+    // --- 1. DỮ LIỆU TỪ DJANGO ---
+    // Dữ liệu cho Biểu đồ Đường (Thống kê theo tháng)
+    // Lưu ý: Django render JSON string, nên cần Parse
+    const monthlyCounts = JSON.parse('{{ monthly_counts|safe }}');
+    const chartYear = {{ year_to_filter }};
+
+    // Dữ liệu cho Biểu đồ Tròn (Phân bố đã lọc)
+    const filteredVbDi = {{ total_filtered_vb_di }};
+    const filteredVbDen = {{ total_filtered_vb_den }};
+    const filteredVbNoiBo = {{ total_filtered_vb_noi_bo }};
+    const totalFilteredAll = filteredVbDi + filteredVbDen + filteredVbNoiBo;
+    const monthLabels = ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'];
+
+    // --- 2. VẼ BIỂU ĐỒ ĐƯỜNG (LINE CHART) ---
+    const ctxLine = document.getElementById('lineChart');
+    if (ctxLine) {
+        new Chart(ctxLine, {
+            type: 'line',
+            data: {
+                labels: monthLabels,
+                datasets: [{
+                    label: `Số lượng văn bản trong năm ${chartYear}`,
+                    data: monthlyCounts,
+                    borderColor: '#2169ac', // Màu xanh đậm
+                    backgroundColor: 'rgba(33, 105, 172, 0.1)',
+                    tension: 0.3,
+                    pointBackgroundColor: '#2169ac',
+                    pointRadius: 5,
+                    pointHoverRadius: 7,
+                    fill: true,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Số lượng'
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    }
+                }
+            }
+        });
+    }
+
+    // --- 3. VẼ BIỂU ĐỒ TRÒN (PIE CHART) ---
+    const ctxPie = document.getElementById('pieChart');
+    if (ctxPie) {
+        if (totalFilteredAll > 0) {
+            new Chart(ctxPie, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Văn bản đi', 'Văn bản đến', 'Văn bản nội bộ'],
+                    datasets: [{
+                        data: [filteredVbDi, filteredVbDen, filteredVbNoiBo],
+                        backgroundColor: [
+                            '#28a745', // Xanh lá (Đi)
+                            '#dc3545', // Đỏ (Đến)
+                            '#ffc107', // Vàng (Nội bộ)
+                        ],
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed !== null) {
+                                        const percentage = ((context.parsed / totalFilteredAll) * 100).toFixed(1);
+                                        label += context.parsed + ' (' + percentage + '%)';
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        } else {
+            // Hiển thị thông báo nếu không có dữ liệu
+            const pieContainer = ctxPie.closest('.chart-card');
+            if(pieContainer) {
+                pieContainer.innerHTML = '<h5 class="chart-title text-center">Phân bố Văn bản chung (Đã lọc)</h5><p class="text-center text-muted mt-5">Không có dữ liệu văn bản nào trong điều kiện lọc.</p>';
+            }
+        }
+    }
+</script>
+{% endblock %}

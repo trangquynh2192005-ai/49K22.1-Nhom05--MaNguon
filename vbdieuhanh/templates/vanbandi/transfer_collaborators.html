@@ -1,0 +1,376 @@
+{% extends 'base.html' %}
+{% block title %}Chuyển xử lý/Phối hợp{% endblock %}
+{% block content %}
+
+<style>
+    /* CSS cần thiết để tạo giao diện */
+    .transfer-container {
+        padding: 20px;
+    }
+    .panel-header {
+        background-color: #2169ac;
+        color: white;
+        padding: 10px 15px;
+        font-weight: bold;
+        text-transform: uppercase;
+        border-radius: 4px 4px 0 0;
+    }
+    .panel-body {
+        background-color: #fff;
+        border: 1px solid #ddd;
+        border-top: none;
+        padding: 15px;
+    }
+    .staff-tree-container {
+        max-height: 400px;
+        overflow-y: auto;
+    }
+    /* Loại bỏ style cũ không cần thiết vì đã dùng Flexbox Inline */
+    /*.staff-item {
+        padding: 5px;
+        cursor: pointer;
+        display: block;
+        color: #333;
+        margin-left: 15px;
+    }*/
+    .staff-item:hover {
+        background-color: #e9ecef;
+    }
+    .selected-staff-table th {
+        background-color: #2169ac;
+        color: white;
+    }
+    .form-control, .form-select {
+        border: 1px solid #b3d7ff;
+        background-color: #fff;
+    }
+    .main-title-section {
+        color: #2169ac;
+        font-weight: bold;
+    }
+</style>
+
+<div class="transfer-container">
+    <h5 class="main-title-section mb-3">
+        <span class="me-2">&larr;</span> Xử lý Văn bản: {{ document.Abstract }}
+    </h5>
+
+    <form method="POST">
+        {% csrf_token %}
+        <div class="row g-4 align-items-start">
+
+            <div class="col-md-5">
+
+                <div class="panel-header">Danh sách CB phối hợp xử lý</div>
+                <div class="panel-body">
+
+
+                    <div class="staff-tree-container" id="staff-tree">
+
+                        <div style="margin-bottom: 8px;">
+                            <label for="unit-ns" style="font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 5px;">
+                                <input type="checkbox" id="unit-ns" class="unit-checkbox" style="margin: 0;">
+                                📜 Trưởng phòng nhân sự
+                            </label>
+
+                            <div class="staff-list" style="margin-left: 20px;">
+                                <label for="staff-1" class="staff-item" style="display: flex; align-items: center; cursor: pointer; margin: 5px 0;">
+                                    <input type="checkbox" id="staff-1" data-id="1" data-name="Trần Hà Thư" data-position="Trưởng phòng" class="staff-checkbox" style="margin: 0 5px 0 0;">
+                                    🧑 Trần Hà Thư
+                                </label>
+
+
+                            </div>
+                        </div>
+
+                        <hr style="margin: 5px 0;">
+
+                        <div style="margin-bottom: 8px;">
+                            <label for="unit-kt" style="font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 5px;">
+                                <input type="checkbox" id="unit-kt" class="unit-checkbox" style="margin: 0;">
+                                📜 Trưởng phòng kế toán
+                            </label>
+
+                            <div class="staff-list" style="margin-left: 20px;">
+
+                                <label for="staff-4" class="staff-item" style="display: flex; align-items: center; cursor: pointer; margin: 5px 0;">
+                                    <input type="checkbox" id="staff-4" data-id="4" data-name="Phạm Thị Mai" data-position="Kế toán viên" class="staff-checkbox" style="margin: 0 5px 0 0;">
+                                    🧑 Phạm Thị Mai
+                                </label>
+                            </div>
+                        </div>
+
+                        <hr style="margin: 5px 0;">
+                        <div style="margin-bottom: 8px;">
+                            <label for="unit-kd" style="font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 5px;">
+                                <input type="checkbox" id="unit-kd" class="unit-checkbox" style="margin: 0;">
+                                📜 Trưởng phòng kinh doanh
+                            </label>
+
+                            <div class="staff-list" style="margin-left: 20px;">
+                                <label for="staff-5" class="staff-item" style="display: flex; align-items: center; cursor: pointer; margin: 5px 0;">
+                                    <input type="checkbox" id="staff-5" data-id="5" data-name="Ngô Thanh Tùng" data-position="Trưởng phòng" class="staff-checkbox" style="margin: 0 5px 0 0;">
+                                    🧑 Ngô Thanh Tùng
+                                </label>
+                            </div>
+                        </div>
+
+                        <hr style="margin: 5px 0;">
+                        <div style="margin-bottom: 8px;">
+                            <label for="unit-mkt" style="font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 5px;">
+                                <input type="checkbox" id="unit-mkt" class="unit-checkbox" style="margin: 0;">
+                                📜 Trưởng phòng Marketing
+                            </label>
+
+                            <div class="staff-list" style="margin-left: 20px;">
+                                <label for="staff-7" class="staff-item" style="display: flex; align-items: center; cursor: pointer; margin: 5px 0;">
+                                    <input type="checkbox" id="staff-7" data-id="7" data-name="Hoàng Minh Đức" data-position="Trưởng phòng" class="staff-checkbox" style="margin: 0 5px 0 0;">
+                                    🧑 Hoàng Minh Đức
+                                </label>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="col-md-7">
+
+                <div class="panel-header">Danh sách cán bộ phối hợp xử lý đã chọn</div>
+                <div class="panel-body">
+
+                    <div class="table-responsive mb-4">
+                        <table class="table table-bordered table-striped align-middle" id="selected-staff-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 5%;">STT</th>
+                                    <th style="width: 30%;">Cán bộ</th>
+                                    <th style="width: 25%;">Chức vụ</th>
+                                    <th style="width: 15%;">Gửi SMS</th>
+                                    <th style="width: 15%;">Gửi Email</th>
+                                    <th style="width: 10%;">Xóa</th>
+                                </tr>
+                            </thead>
+                            <tbody id="selected-staff-body">
+                                </tbody>
+                        </table>
+                    </div>
+
+                    <h5 style="border-bottom: 1px solid #ddd; padding-bottom: 5px; color: #2169ac; font-weight: bold;" class="mt-4">THÔNG TIN CHÍNH</h5>
+
+                    <div class="row g-3">
+                        <div class="col-md-12">
+                            <label for="main-staff" class="form-label">Cán bộ xử lý chính (*)</label>
+                            <select id="main-staff" name="main_processor_pk" class="form-select">
+                                <option value="">-- Chọn cán bộ xử lý chính --</option>
+                                </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="due-date" class="form-label">Hạn xử lý</label>
+                            <input type="date" id="due-date" name="due_date" class="form-control">
+                        </div>
+
+<div class="col-md-12">
+    <label for="file-upload" class="form-label">File văn bản (*)</label>
+    <span class="ms-3">
+        <a href="#" onclick="document.getElementById('file-upload').click(); return false;" class="text-primary">📎 Chọn văn bản đính kèm</a>
+    </span>
+    <input type="file" id="file-upload" name="attached_file" class="form-control" style="display: none;">
+
+    <div class="table-responsive mt-2">
+        <table class="table table-bordered table-sm">
+            <thead>
+                <tr>
+                    <th style="width: 70%;">Tên file</th>
+                    <th style="width: 30%;">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody id="attached-files-body">
+                {% if document.original_file_name %}
+                    <tr id="original-file-row">
+                        <td>{{ document.original_file_name }}</td>
+                        <td>
+
+                            <span class="text-danger remove-original-file" style="cursor: pointer;" title="Xóa file gốc">
+                                <i class="fas fa-trash-alt"></i>
+                            </span>
+                        </td>
+                    </tr>
+             {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+                        <div class="col-md-12">
+                            <label for="content-request" class="form-label">Nội dung yêu cầu</label>
+                            <textarea id="content-request" name="request_content" class="form-control" rows="3"></textarea>
+                        </div>
+
+                        <div class="col-md-12 text-end mt-4">
+                            <button type="submit" class="btn btn-primary btn-search"><i class="fas fa-paper-plane me-2"></i>Chuyển thực hiện</button>
+                            <a href="{% url 'process_document_detail' pk=document.pk %}" class="btn btn-search btn-secondary-custom" style="background-color: #6c757d !important; color: white !important;">
+                                <i class="fas fa-undo me-2"></i>Trở về
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </form>
+</div>
+
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const staffTree = document.getElementById('staff-tree');
+        const selectedStaffBody = document.getElementById('selected-staff-body');
+        const mainStaffSelect = document.getElementById('main-staff');
+        const fileUploadInput = document.getElementById('file-upload');
+        const attachedFilesBody = document.getElementById('attached-files-body');
+
+        // --- 1. Xử lý Nhân viên --- (Giữ nguyên logic cũ, chỉ thêm lại để đảm bảo tính toàn vẹn)
+        function updateRowNumbers() {
+            const rows = selectedStaffBody.querySelectorAll('tr');
+            rows.forEach((row, index) => {
+                row.cells[0].textContent = index + 1;
+            });
+        }
+        function removeStaff(id) {
+            const rowToRemove = document.getElementById(`row-staff-${id}`);
+            const inputToRemove = document.getElementById(`input-${id}`);
+            if (rowToRemove) rowToRemove.remove();
+            if (inputToRemove) inputToRemove.remove();
+            const treeCheckbox = document.querySelector(`.staff-checkbox[data-id="${id}"]`);
+            if (treeCheckbox) treeCheckbox.checked = false;
+            updateRowNumbers();
+        }
+        function addStaff(id, name, position) {
+            if (document.getElementById(`row-staff-${id}`)) return;
+            const currentRows = selectedStaffBody.querySelectorAll('tr').length + 1;
+            const newRow = `
+                <tr id="row-staff-${id}">
+                    <td>${currentRows}</td>
+                    <td>${name}</td>
+                    <td>${position}</td>
+                    <td><input type="checkbox" name="sms_${id}"></td>
+                    <td><input type="checkbox" name="email_${id}"></td>
+                    <td><button type="button" class="btn btn-sm btn-danger remove-staff" data-id="${id}">Xóa</button></td>
+                </tr>
+                <input type="hidden" name="selected_staff_pk" id="input-${id}" value="${id}">
+            `;
+            selectedStaffBody.insertAdjacentHTML('beforeend', newRow);
+            updateRowNumbers();
+        }
+        function updateMainProcessorOptions() {
+            mainStaffSelect.innerHTML = '<option value="">-- Chọn cán bộ xử lý chính --</option>';
+            const selectedStaffRows = selectedStaffBody.querySelectorAll('tr');
+            selectedStaffRows.forEach(row => {
+                const id = row.id.replace('row-staff-', '');
+                const name = row.cells[1].textContent;
+                mainStaffSelect.add(new Option(name, id));
+            });
+        }
+
+        // Event Listeners cho Nhân viên
+        staffTree.addEventListener('change', function(event) {
+            if (event.target.classList.contains('staff-checkbox')) {
+                const checkbox = event.target;
+                const staffId = checkbox.dataset.id;
+                const staffName = checkbox.dataset.name;
+                const staffPosition = checkbox.dataset.position;
+
+                if (checkbox.checked) {
+                    addStaff(staffId, staffName, staffPosition);
+                } else {
+                    removeStaff(staffId);
+                }
+                updateMainProcessorOptions();
+            } else if (event.target.classList.contains('unit-checkbox')) {
+                const unitCheckbox = event.target;
+                const unitGroup = unitCheckbox.closest('div');
+                const staffCheckboxes = unitGroup.querySelectorAll('.staff-checkbox');
+                staffCheckboxes.forEach(staffCheckbox => {
+                    if (staffCheckbox.checked !== unitCheckbox.checked) {
+                        staffCheckbox.checked = unitCheckbox.checked;
+                        if (unitCheckbox.checked) {
+                            addStaff(staffCheckbox.dataset.id, staffCheckbox.dataset.name, staffCheckbox.dataset.position);
+                        } else {
+                            removeStaff(staffCheckbox.dataset.id);
+                        }
+                    }
+                });
+                updateMainProcessorOptions();
+            }
+        });
+        selectedStaffBody.addEventListener('click', function(event) {
+            if (event.target.classList.contains('remove-staff')) {
+                removeStaff(event.target.dataset.id);
+                updateMainProcessorOptions();
+            }
+        });
+
+        // --- 2. Xử lý File Văn bản --- (Đã chỉnh sửa chính xác)
+
+        // 2a. Xử lý khi chọn file mới
+        fileUploadInput.addEventListener('change', function() {
+            const existingNewFileRow = document.getElementById('new-file-row');
+            if (existingNewFileRow) existingNewFileRow.remove();
+
+            if (this.files.length > 0) {
+                const fileName = this.files[0].name;
+                const newRow = `
+                    <tr id="new-file-row">
+                        <td>${fileName} (File mới)</td>
+                        <td>
+                            <span class="text-danger remove-new-file" style="cursor: pointer;" title="Xóa file mới">
+                                <i class="fas fa-trash-alt"></i>
+                            </span>
+                        </td>
+                    </tr>
+                `;
+                attachedFilesBody.insertAdjacentHTML('beforeend', newRow);
+            }
+        });
+
+        // 2b. Xử lý xóa file mới (trước khi submit)
+        document.addEventListener('click', function(event) {
+             if (event.target.closest('.remove-new-file')) {
+                const newFileRow = document.getElementById('new-file-row');
+                if(newFileRow) newFileRow.remove();
+                fileUploadInput.value = '';
+             }
+        });
+
+        // 2c. Xử lý xóa file gốc (Đánh dấu xóa)
+        document.addEventListener('click', function(event) {
+            const target = event.target.closest('.remove-original-file');
+            if (target) {
+                event.preventDefault();
+                const fileRow = document.getElementById('original-file-row');
+
+                if (confirm('Bạn có chắc chắn muốn xóa file đính kèm gốc này không?')) {
+                    if (fileRow) {
+                        fileRow.style.display = 'none';
+
+                        const form = document.querySelector('form');
+                        if (!document.getElementById('delete-original-file-input')) {
+                            const hiddenInputHtml = `
+                                <input type="hidden" name="delete_original_file" value="true" id="delete-original-file-input">
+                            `;
+                            form.insertAdjacentHTML('beforeend', hiddenInputHtml);
+                        }
+                        alert('File đã được đánh dấu xóa. Nhấn "Chuyển xử lý" để hoàn tất.');
+                    }
+                }
+            }
+        });
+
+    });
+</script>
+
+{% endblock %}

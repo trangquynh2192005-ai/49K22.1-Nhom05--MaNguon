@@ -1,0 +1,307 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+ <meta charset="UTF-8">
+ <title>Hệ thống quản lý văn bản điều hành</title>
+
+
+ <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+
+ <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+
+ <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+
+ <style>
+   body {
+     font-family: 'Montserrat', sans-serif;
+     background-color: #b8def7;
+     margin: 0;
+     padding: 0;
+     display: flex;
+   }
+
+
+/* Sidebar mới đảo màu */
+.sidebar {
+ width: 300px;
+ background-color: #ffffff; /* nền trắng */
+ color: #2169ac; /* chữ màu xanh */
+ min-height: 100vh;
+ padding: 25px 15px;
+ font-family: 'Poppins', sans-serif;
+ box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+}
+
+
+.sidebar .user-info {
+ font-weight: 600;
+ margin-bottom: 30px;
+ display: flex;
+ align-items: center;
+ color: #2169ac;
+}
+
+
+.sidebar i {
+ margin-right: 10px;
+ color: #2169ac;
+}
+
+
+.sidebar a {
+ display: block;
+ color: #2169ac;
+ text-decoration: none;
+ margin: 10px 0;
+ padding: 8px 10px;
+ font-weight: 500;
+ transition: all 0.3s ease;
+}
+
+
+.sidebar a:hover,
+.sidebar a.active {
+ background-color: #2169ac; /* khi hover hoặc active thì nền xanh */
+ color: #ffffff; /* chữ trắng */
+}
+
+
+.sidebar a:hover i,
+.sidebar a.active i {
+ color: #ffffff; /* icon cũng trắng */
+}
+
+
+.sidebar .submenu a {
+ margin-left: 20px;
+ font-size: 15px;
+}
+
+/* Menu cha chứa dropdown: Thiết lập vị trí tương đối */
+  .dropdown-parent {
+    position: relative;
+    /* Đảm bảo toàn bộ vùng này có thể kích hoạt hover */
+  }
+
+  /* Submenu: Mặc định ẩn và thiết lập vị trí tuyệt đối so với .dropdown-parent */
+  .submenu {
+    display: none; /* Mặc định ẩn */
+    position: absolute;
+    /* Căn chỉnh vị trí bên phải của mục cha */
+    top: 0; /* Bắt đầu từ đỉnh của mục cha */
+    left: 100%; /* Đặt submenu ngay sát bên phải của mục cha */
+    width: 280px; /* Chiều rộng cố định cho submenu */
+    background-color: #f0f0f0; /* Nền nhạt hơn */
+    border: 1px solid #ddd;
+    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
+    z-index: 1000;
+    padding: 5px 0;
+    border-radius: 4px;
+    min-height: 100%; /* Đảm bảo submenu che hết chiều cao mục cha */
+  }
+
+  /* HIỂN THỊ KHI RÊ CHUỘT */
+  /* Khi rê chuột vào vùng menu cha (.dropdown-parent), hiển thị submenu */
+  .dropdown-parent:hover > .submenu {
+    display: block;
+  }
+
+  /* Submenu items */
+  .submenu a {
+    margin: 0;
+    font-size: 15px;
+    padding: 8px 15px;
+    color: #2169ac;
+  }
+
+  .submenu a:hover,
+  .submenu a.active {
+    background-color: #2169ac;
+    color: #ffffff;
+    /* Bỏ padding-left 15px đã thêm trước đó nếu có */
+  }
+
+  /* Điều chỉnh lại menu cha để đảm bảo căn chỉnh đúng */
+  .sidebar a.dropdown-toggle {
+display: flex;
+    justify-content: space-between;
+    align-items: center;
+    /* Dùng background-color: transparent để giữ nền khi hover */
+  }
+
+  /* Nếu mục con đang active, hiển thị submenu (cho trường hợp không hover) */
+  .submenu a.active {
+      display: block; /* Chỉ để kích hoạt trạng thái active */
+  }
+
+  .submenu a.active + .submenu {
+      /* Mục này không áp dụng cho cấu trúc hiện tại, giữ nguyên */
+  }
+  </style>
+
+    {% block extra_css %}
+    {% endblock %}
+
+</head>
+<body>
+<div class="sidebar">
+ <div class="user-info mb-4">
+   <i class="fa-solid fa-user-circle"></i>
+   {% if request.user.is_authenticated %}
+       {% with profile=request.user.userprofile %}
+           {% if profile.last_name and profile.first_name %}
+               {{ profile.last_name }} {{ profile.first_name }}
+           {% else %}
+               {{ request.user.username }}
+           {% endif %}
+       {% endwith %}
+   {% else %}
+       Chưa đăng nhập
+   {% endif %}
+ </div>
+
+
+<a href="{% url 'role_redirect' %}"><i class="fa-solid fa-house"></i> Trang chủ</a>
+
+
+<a href="{% url 'thongtinnhanvien' %}"><i class="fa-solid fa-user"></i> Thông tin cá nhân</a>
+
+
+<div class="dropdown-parent">
+<a href="#" class="dropdown-toggle">
+  <span><i class="fa-solid fa-briefcase"></i> Quản lý</span>
+</a>
+<div class="submenu">
+  <a href="{% url 'them_nhan_vien' %}"
+     class="{% if request.resolver_match.url_name == 'them_nhan_vien' %}active{% endif %}">
+    <i class="fa-solid fa-user-plus"></i> Thêm nhân viên
+  </a>
+  <a href="{% url 'them_phong_ban' %}"
+     class="{% if request.resolver_match.url_name == 'them_phong_ban' %}active{% endif %}">
+    <i class="fa-solid fa-building"></i> Thêm phòng ban
+  </a>
+  <a href="{% url 'them_loai' %}"
+     class="{% if request.resolver_match.url_name == 'them_loai' %}active{% endif %}">
+    <i class="fa-solid fa-tags"></i> Thêm loại văn bản
+  </a>
+</div>
+</div>
+
+
+<div class="dropdown-parent">
+<a href="#" class="dropdown-toggle">
+  <span><i class="fa-solid fa-file-circle-plus"></i> Văn bản đến</span>
+</a>
+<div class="submenu">
+  <a href="{% url 'incoming_documents' %}"
+     class="{% if request.resolver_match.url_name == 'incoming_documents' %}active{% endif %}">
+    <i class="fa-solid fa-file-arrow-down"></i> Thêm Văn bản đến
+  </a>
+  <a href="{% url 'draft_income_list' %}"
+     class="{% if request.resolver_match.url_name == 'outgoing_documents' %}active{% endif %}">
+    <i class="fa-solid fa-file-arrow-up"></i> Văn bản lưu tạm
+  </a>
+  <a href="{% url 'document_income_list' %}"
+     class="{% if request.resolver_match.url_name == 'document_income_list' %}active{% endif %}">
+    <i class="fa-solid fa-file-arrow-down"></i> Xem Văn bản đến
+  </a>
+  <a href="{% url 'duyet_van_ban_den' %}"
+     class="{% if request.resolver_match.url_name == 'duyet_van_ban_den' %}active{% endif %}">
+    <i class="fa-solid fa-file-lines"></i> Duyệt Văn bản đến
+  </a>
+</div>
+</div>
+
+
+<div class="dropdown-parent">
+    <a href="#" class="dropdown-toggle">
+        <span><i class="fas fa-paper-plane"></i> Văn bản đi</span>
+    </a>
+
+    <div class="submenu">
+
+        <a href="{% url 'process_out_saved' %}" class="nav-link">
+            <i class="fas fa-tasks mr-2"></i> Xử lý văn bản đi
+        </a>
+
+        {% if perms.vbdieuhanh.add_documentout %}
+            <a href="{% url 'create_document_out' %}"
+               class="{% if request.resolver_match.url_name == 'create_document_out' %}active{% endif %}">
+                <i class="fas fa-plus-circle"></i> Thêm mới văn bản đi
+            </a>
+        {% endif %}
+        <a href="{% url 'assign_symbol_out' %}"
+           class="{% if request.resolver_match.url_name == 'assign_symbol_out' %}active{% endif %}">
+            <i class="fas fa-hashtag"></i> Cấp số ký hiệu
+        </a>
+    </div>
+</div>
+
+
+<div class="dropdown-parent">
+  <a href="#" class="dropdown-toggle" data-submenu-target="#internal-doc-submenu">
+    <span><i class="fa-solid fa-file-invoice"></i> Văn bản nội bộ</span>
+  </a>
+  <div class="submenu" id="internal-doc-submenu">
+    <a href="{% url 'vb_noi_bo_da_nhan' %}"
+       class="{% if request.resolver_match.url_name == 'vb_noi_bo_da_nhan' %}active{% endif %}">
+      <i class="fa-solid fa-file-arrow-down"></i> Văn bản nội bộ đã nhận
+    </a>
+
+    <a href="{% url 'vb_noi_bo_da_gui_view' %}"
+       class="{% if request.resolver_match.url_name == 'vb_noi_bo_da_gui_view' %}active{% endif %}">
+      <i class="fa-solid fa-file-arrow-up"></i> Văn bản nội bộ đã gửi
+    </a>
+
+    <a href="{% url 'vb_noi_bo_gui_moi_new' %}"
+       class="{% if request.resolver_match.url_name == 'vb_noi_bo_gui_moi_new' %}active{% endif %}">
+      <i class="fa-solid fa-file-circle-plus"></i> Gửi văn bản nội bộ
+    </a>
+
+    {# LOGIC PHÂN QUYỀN CHO CHỨC NĂNG CẤP SỐ #}
+    {% if is_van_thu_role %}
+    <a href="{% url 'vb_noi_bo_cap_so' %}"
+       class="{% if request.resolver_match.url_name == 'vb_noi_bo_cap_so' %}active{% endif %}">
+      <i class="fa-solid fa-hashtag"></i> Cấp số văn bản nội bộ
+    </a>
+    {% endif %}
+  </div>
+</div>
+
+
+<div class="dropdown-parent">
+      <a href="{% url 'thong_ke' %}"
+         class="{% if request.resolver_match.url_name == 'thong_ke' %}active{% endif %}">
+        <i class="fa-solid fa-chart-column"></i> Thống kê
+      </a>
+</div>
+
+
+  <a href="{% url 'login' %}"><i class="fa-solid fa-right-from-bracket"></i> Đăng xuất</a>
+</div>
+
+
+
+
+  <div class="container">
+    {% if messages %}
+      {% for message in messages %}
+        {# 🎯 SỬA CHỮA: Thêm alert-dismissible và nút đóng để khắc phục lỗi thông báo lặp #}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show mb-3" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    {% block content %}
+    {% endblock %}
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

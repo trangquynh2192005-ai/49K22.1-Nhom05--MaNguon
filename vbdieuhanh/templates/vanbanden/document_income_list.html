@@ -1,0 +1,414 @@
+{% extends 'base.html' %}
+{% block title %}Văn bản đến{% endblock %}
+
+{% block content %}
+
+
+<style>
+/* --- Global & Container Styles --- */
+    body {
+     font-family: 'Montserrat', sans-serif;
+     background-color: #b8def7;
+     display: flex;
+    }
+    .page-title {
+      /* Đổi màu chữ của tiêu đề ("Xem Văn bản đến") */
+      color: #2169ac; /* Ví dụ: Màu xanh dương */
+      font-size: 27px;
+      font-weight: bold;
+    }
+    .form-content {
+        padding: 15px; /* Thêm padding để nội dung không bị dính sát mép */
+        color: #2169ac;
+      }
+
+/* Tab Trạng thái (Tất cả, Chưa xử lý...) */
+    .tab-bar {
+        /* Loại bỏ margin 15px để kéo dài tab-bar gần hết container */
+        border-bottom: 1px solid #ddd;
+        background-color: #f7f7f7; /* Nền nhạt cho khu vực tabs */
+        margin-bottom: 10px;
+        padding-bottom: 0;
+        border-radius: 4px 4px 0 0;
+    }
+    .tab-btn {
+        cursor: pointer;
+        border: none;
+        background-color: transparent;
+        font-weight: 600; /* Hơi đậm hơn */
+        font-size: 14px;
+        color: #2169ac; /* Màu xanh cho tab inactive */
+        transition: background-color 0.2s, border-bottom 0.2s;
+    }
+    .tab-btn.active {
+        color: black;
+        background-color: #fff; /* Tab active có nền trắng */
+        border-top: 1px solid #ddd;
+        border-left: 1px solid #ddd;
+        border-right: 1px solid #ddd;
+        border-bottom: 1px solid #fff; /* Tương phản với viền dưới tab-bar */
+        margin-bottom: 0px; /* Kéo tab xuống để che viền dưới tab-bar */
+        border-radius: 4px 4px 0 0;
+    }
+
+/* KHU VỰC TRA CỨU CONTAINER MỚI */
+    .search-form {
+        /* Container bao quanh toàn bộ form tra cứu */
+        background-color: #b8def7;
+        border: 1px solid #cce0ff; /* Viền xanh nhạt */
+        border-radius: 5px;
+        border-top-left-radius: 0; /* Bỏ góc bo tròn phía trên */
+        border-top-right-radius: 0; /* Bỏ góc bo tròn phía trên */
+        padding-bottom: 20px; /* Padding dưới cho nút bấm */
+        box-shadow: 0 2px 5px rgba(0.05,0.05,0.05,0.05);
+        margin-top: 0; /* Xóa khoảng trống phía trên */
+    }
+
+    .search-form h3 {
+        /* Tiêu đề "TRA CỨU THÔNG TIN" */
+        background-color: #2169ac; /* MÀU XANH ĐẬM cho tiêu đề */
+        color: white;
+        padding: 10px 15px;
+        margin: 0; /* Loại bỏ margin mặc định của h3 */
+        font-size: 18px;
+        font-weight: bold;
+        border-bottom: 1px solid #2169ac;
+        border-radius: 4px 4px 0 0;
+        padding-top: 10px;
+    }
+
+    .filter-box {
+    padding: 15px; /* Padding cho nội dung form (các trường input) */
+    }
+
+/* CHỈNH SỬA CHO CÁC TRƯỜNG FORM */
+    .filter-box .form-label {
+        display: block;
+        font-size: 15px;
+        font-weight: bold;
+        margin-bottom: 5px;
+        color: #2169ac;
+    }
+
+    .filter-box .form-control,
+    .filter-box .form-select {
+        width: 100%;
+        padding: 8px 12px;
+        height: 38px; /* Chiều cao cố định cho inputs/selects */
+        border: 1px solid #b3d7ff; /* Viền xanh nhạt hơn */
+        border-radius: 4px;
+        box-sizing: border-box;
+        font-size: 14px;
+        background-color: #fff; /* Nền trắng cho input/select */
+    }
+
+/* --- NÚT LỌC VĂN BẢN (Nằm ở góc phải dưới) --- */
+    .btn-search {
+        background-color: #2169ac;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    /* Đảm bảo căn chỉnh nút nằm ở góc dưới bên phải như ảnh mẫu */
+    .d-flex.justify-content-end {
+        padding: 0 15px; /* Padding ngang để nút không sát mép container */
+    }
+
+
+/* --- CSS Cho Bảng Dữ Liệu --- */
+    .table-section {
+        margin-bottom: 20px;
+    }
+
+    /* Tiêu đề THÔNG TIN CHÍNH - HIGHLIGHT NỀN XANH ĐẬM, CHỮ TRẮNG */
+    .table-header-custom {
+        /* ĐÃ SỬA: Thêm màu nền và đổi màu chữ thành trắng */
+        background-color: #2169ac !important; /* Nền xanh đậm */
+        color: #fff !important; /* Chữ trắng */
+        font-size: 16px;
+        font-weight: 700 !important;
+        padding: 8px 15px;
+        border-top-left-radius: 8px;
+        border-top-right-radius: 8px;
+        margin-bottom: 0;
+    }
+
+    /* Container bảng */
+    .table-responsive-custom {
+        background-color: #fff; /* Nền trắng cho bảng */
+        border-bottom-left-radius: 8px;
+        border-bottom-right-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        border: 1px solid #dee2e6; /* Viền nhẹ cho toàn bộ khối bảng */
+        overflow: hidden; /* Đảm bảo bo góc */
+    }
+    .table {
+        /* Thêm font-size chung cho nội dung bảng */
+        font-size: 14px;
+        border: none;
+        margin-bottom: 0;
+    }
+
+    /* Header bảng */
+    .table thead th {
+        background-color: #2169ac !important;
+        color: #fff !important;
+        text-align: center;
+        font-weight: 600;
+    }
+
+    .table td {
+        vertical-align: middle;
+        text-align: center;
+        /* Giảm padding để hàng gọn hơn */
+        padding: 0.5rem 0.75rem;
+    }
+
+    .table td:nth-child(2), /* Nội dung */
+    .table td:nth-child(3) { /* Ngày ban hành */
+        text-align: left; /* Chỉnh lại cột trích yếu/nội dung thành cột thứ 2 */
+    }
+    .table-hover tbody tr:hover {
+        background-color: #f0f4f7;
+        cursor: pointer; /* Thêm con trỏ để báo hiệu có thể click */
+    }
+</style>
+
+
+
+<head>
+    <meta charset="UTF-8">
+    <title>Văn Bản Đến (Code Chung)</title>
+    <style>
+        /* CSS Cơ Bản cho Tab - Bạn có thể dùng lại styles.css từ ví dụ trước */
+        .tab-bar { margin: 20px 0; border-bottom: 2px solid #ddd; }
+        .tab-btn { padding: 10px 15px; cursor: pointer; border: none; background: transparent; font-weight: bold; }
+        .tab-btn.active { color: #007bff; border-bottom: 3px solid #007bff; }
+        #document-table { width: 100%; border-collapse: collapse; }
+        #document-table th, #document-table td { border: 1px solid #ddd; padding: 8px; }
+    </style>
+</head>
+
+<body>
+    <div class="form-content">
+       <h2 class="page-title">
+           <i class="fa-solid fa-arrow-left" onclick="history.back()"></i> Xem Văn bản đến
+       </h2>
+       <div class="divider mb-3"></div>
+
+    <div class="tab-bar">
+        <button class="tab-btn active" data-status="Tất cả">Tất cả</button>
+        {% for status_value, status_name in status_choices %}
+            <button class="tab-btn" data-status="{{ status_value }}">{{ status_name }}</button>
+{% endfor %}
+    </div>
+
+    <div class="search-form">
+        <h3>TRA CỨU THÔNG TIN</h3>
+         <form method="get" class="filter-box">
+             <div class="row g-3">
+                 <div class="col-md-4">
+                     <label class="form-label">Loại văn bản</label>
+                     <select name="loaivanban" class="form-select">
+                         <option value="">-- Tất cả --</option>
+                         {% for t in document_types %}
+                             <option value="{{ t.DocumentTypeName }}" {% if filters.loaivanban == t.DocumentTypeName %}selected{% endif %}>{{ t.DocumentTypeName }}</option>
+                         {% endfor %}
+                     </select>
+                 </div>
+                 <div class="col-md-4">
+                     <label class="form-label">Số ký hiệu</label>
+                     <input type="text" name="sokyhieu" class="form-control" value="{{ filters.sokyhieu }}">
+                 </div>
+                 <div class="col-md-4">
+                     <label class="form-label">Nơi ban hành</label>
+                     <input type="text" name="noibanhanh" class="form-control" value="{{ filters.noibanhhanh }}">
+                 </div>
+<div class="col-md-4">
+    <label class="form-label">Người ký duyệt</label>
+    <select name="nguoikyduyet" class="form-select">
+        <option value="">-- Tất cả --</option>
+        {% for signer in signers %}
+            <option value="{{ signer }}" {% if filters.nguoikyduyet == signer %}selected{% endif %}>
+                {{ signer }}
+            </option>
+        {% endfor %}
+    </select>
+</div>
+                 <div class="col-md-4">
+                     <label class="form-label">Độ khẩn</label>
+                     <select name="dokhan" class="form-select">
+                         <option value="">-- Tất cả --</option>
+                         {% for val, label in urgency_choices %}
+                             <option value="{{ val }}" {% if filters.dokhan == val %}selected{% endif %}>{{ label }}</option>
+                         {% endfor %}
+                     </select>
+                 </div>
+                 <div class="col-md-4">
+                     <label class="form-label">Ngày ban hành</label>
+                     <input type="date" name="ngaybanhanh" class="form-control" value="{{ filters.ngaybanhanh }}">
+                 </div>
+                 <div class="col-md-4">
+                     <label class="form-label">Hạn trả lời</label>
+                     <input type="date" name="hantraloi" class="form-control" value="{{ filters.hantraloi }}">
+                 </div>
+                 <div class="col-md-4">
+                     <label class="form-label">Nội dung</label>
+                     <input type="text" name="nd" class="form-control" value="{{ filters.nd }}">
+                 </div>
+             </div>
+             <div class="d-flex align-items-end justify-content-end mt-3">
+<button type="submit" class="btn btn-search px-4">🔍 Lọc văn bản</button>
+             </div>
+         </form>
+
+    </div>
+
+<div class="table-responsive-custom">
+        <table class="table table-hover align-middle text-center" id="document-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nội dung</th>
+                    <th>Ngày ban hành</th>
+                    <th>Lãnh đạo phê duyệt</th>
+                    <th>Độ khẩn</th>
+                    <th>Nơi ban hành</th>
+                    <th>Số ký hiệu</th>
+                    <th>Loại văn bản</th>
+                    <th>Người ký duyệt</th>
+                    <th>Hạn trả lời</th>
+                    <th>Trạng thái</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for doc in documents %}
+                <tr onclick="window.location.href='{% url 'detail_document_income' pk=doc.DocumentIncomeID %}'">
+                    <td>{{ doc.DocumentIncomeID }}</td>
+                    <td>{{ doc.Summary|truncatewords:8 }}</td>
+                    <td>{{ doc.IssuedDate}}</td>
+                    <td>{{ doc.Leader }}</td>
+                    <td>{{ doc.Urgency }}</td>
+                    <td>{{ doc.IssuePlace }}</td>
+                    <td>{{ doc.Symbol }}</td>
+                    <td>{{ doc.DocumentType }}</td>
+                    <td>{{ doc.Signer }}</td>
+                    <td>{{ doc.ReplyDate }}</td>
+                    <td>{{ doc.display_status }}</td>
+                </tr>
+
+                {% empty %}
+                <tr id="no-data">
+                    <td colspan="11">Không có văn bản nào.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const tableBody = document.querySelector('#document-table tbody');
+        const tabButtons = document.querySelectorAll('.tab-btn');
+        // Tham chiếu đến form tra cứu
+        const searchForm = document.querySelector('.filter-box');
+        // Lấy tất cả các input/select fields trong form
+        const formFields = searchForm.querySelectorAll('[name]');
+
+        // Hàm thu thập dữ liệu từ form và tạo chuỗi query string
+        function getFilterParams() {
+            let params = '';
+            formFields.forEach(field => {
+                if (field.value) {
+                    // Thêm tham số lọc (loaivanban, sokyhieu, nd,...)
+                    params += `&${field.name}=${encodeURIComponent(field.value)}`;
+                }
+            });
+            return params;
+        }
+
+
+        // Hàm chuyển đổi dữ liệu JSON thành hàng trong bảng HTML (Giữ nguyên hoặc chỉnh sửa theo số cột mới)
+        function renderTableRows(documents) {
+            tableBody.innerHTML = '';
+            const colspanValue = 11;
+            if (documents.length === 0) {
+tableBody.innerHTML = `<tr><td colspan="${colspanValue}" class="text-center">Không có văn bản nào trong trạng thái này.</td></tr>`;
+                return;
+            }
+
+            documents.forEach(doc => {
+                const row = tableBody.insertRow();
+                row.innerHTML = `
+                    <td>${doc.DocumentIncomeID}</td>
+                    <td>${doc.Summary}</td>
+                    <td>${doc.IssuedDate}</td>
+                    <td>${doc.Leader}</td>
+                    <td>${doc.Urgency}</td>
+                    <td>${doc.IssuePlace}</td>
+                    <td>${doc.Symbol}</td>
+                    <td>${doc.DocumentTypeName}</td>
+                    <td>${doc.Signer}</td>
+                    <td>${doc.ReplyDate}</td>
+                    <td>${doc.status_display}</td>
+                `;
+            });
+        }
+
+        // Hàm chính: Gọi API và tải dữ liệu mới (ĐÃ SỬA)
+        async function loadDocuments(status) {
+            // 1. Lấy tất cả các tham số lọc từ form
+            const filterParams = getFilterParams();
+
+            // 2. Kết hợp tham số trạng thái và các tham số lọc
+            const url = `{% url 'get_filtered_documents_api' %}?status=${status}${filterParams}`;
+
+            try {
+                const response = await fetch(url);
+                const documents = await response.json();
+                renderTableRows(documents);
+            } catch (error) {
+                console.error('Lỗi khi tải dữ liệu:', error);
+                tableBody.innerHTML = '<tr><td colspan="11">Lỗi khi tải dữ liệu. Vui lòng thử lại.</td></tr>';
+            }
+        }
+
+        // Xử lý sự kiện click tab
+        tabButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                // Cập nhật trạng thái active
+                document.querySelector('.tab-btn.active').classList.remove('active');
+                this.classList.add('active');
+
+                // Lấy trạng thái cần lọc
+                const status = this.getAttribute('data-status');
+
+                // Tải dữ liệu mới bằng AJAX, bao gồm cả tham số form
+                loadDocuments(status);
+            });
+        });
+
+        // ⚠️ Bổ sung: Khi người dùng bấm nút Lọc văn bản (submit form),
+        // nó sẽ tải lại trang và cập nhật URL. Nếu bạn muốn nó lọc bằng AJAX
+        // thì cần ngăn chặn hành vi mặc định của form:
+        searchForm.addEventListener('submit', function(e) {
+             e.preventDefault();
+             // Lấy trạng thái tab đang active
+             const activeStatus = document.querySelector('.tab-btn.active').getAttribute('data-status');
+             loadDocuments(activeStatus);
+        });
+
+
+    });
+</script>
+</body>
+{% endblock %}

@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+{% block title %}Thêm nhân viên{% endblock %}
+{% block content %}
+
+
+<style>
+<style>
+ body {
+   background-color: #b8def7;
+   font-family:'Montserrat', sans-serif;
+ }
+
+
+ /* Giảm khoảng trống hai bên */
+ .container {
+   width: 100%;
+   max-width: 100%;
+   margin: 0 auto;
+   padding: 0 10px; /* Giảm từ 40px → 10px để sát hai bên hơn */
+ }
+
+
+ .card {
+   background-color: #b8def7;
+   border: none;
+   border-radius: 12px;
+   padding: 20px 30px;
+ }
+
+
+ .btn-custom {
+   background-color: #2169ac;
+   color: white;
+   border: none;
+   border-radius: 8px;
+   padding: 6px 16px;
+ }
+
+
+ .btn-custom:hover {
+   background-color: #164b7d;
+ }
+
+
+ .form-control {
+   border-radius: 8px;
+   width: 100%;
+ }
+
+
+.page-title {
+   font-family: 'Poppins', sans-serif;
+   color: #2169ac;
+   font-weight: 600;
+   display: flex;
+   align-items: center;
+ }
+
+
+ .page-title::before {
+   content: "←";
+   margin-right: 8px;
+   color: #1e63d0;
+   font-weight: bold;
+ }
+
+
+ .divider {
+   border-top: 2px solid #ffffff;
+   opacity: 0.6;
+   margin-top: 5px;
+   margin-bottom: 20px;
+ }
+
+
+ /* --- Bảng danh sách phòng ban (không có khung trắng) --- */
+ .table-container {
+   margin-top: 30px;
+   padding: 0;
+ }
+
+
+ .table th {
+   background-color: #2169ac;
+   color: #fff;
+   text-align: center;
+   vertical-align: middle;
+ }
+
+
+ .table td {
+   text-align: center;
+   vertical-align: middle;
+ }
+
+
+ .text-primary {
+   color: #2169ac !important;
+ }
+
+
+ .fw-bold {
+   font-weight: 600;
+ }
+</style>
+
+
+<body>
+ <div class="container mt-4">
+   <div class="card p-3">
+     <h4 class="page-title">Thêm nhân viên</h4>
+     <div class="divider mb-3"></div>
+
+
+     <form method="POST" enctype="multipart/form-data">
+       {% csrf_token %}
+       {{ form.as_p }}
+       <button type="submit" class="btn btn-custom">Thêm</button>
+     </form>
+
+
+     {% if message %}
+     <p style="color:green; margin-top:10px;">{{ message }}</p>
+     {% endif %}
+
+
+     <div class="table-container mt-4">
+       <h5 class="fw-bold text-primary mb-3">Danh sách nhân viên</h5>
+       <table class="table table-bordered table-striped align-middle">
+         <thead>
+           <tr>
+             <th>STT</th>
+             <th>Mã nhân viên</th>
+             <th>Tên nhân viên</th>
+             <th>Bộ phận</th>
+             <th>Chức vụ</th>
+             <th>Ngày vào làm</th>
+             <th>Thao tác</th>
+           </tr>
+         </thead>
+         <tbody>
+           {% for emp in employees %}
+           <tr>
+             <td>{{ forloop.counter }}</td>
+             <td>{{ emp.EmployeeID }}</td>
+             <td>{{ emp.EmployeeName }}</td>
+             <td>{{ emp.Department }}</td>
+             <td>{{ emp.Position }}</td>
+             <td>{{ emp.First_day_of_Work}}</td>
+             <td>
+               <a href="{% url 'employee_edit' emp.pk %}" class="btn btn-sm btn-primary">Sửa</a>
+
+
+               <form method="POST" action="{% url 'employee_delete' emp.pk %}" style="display:inline;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa nhân viên này không?');">
+                   {% csrf_token %}
+                   <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
+               </form>
+             </td>
+           </tr>
+           {% empty %}
+           <tr>
+             <td colspan="7" class="text-center text-muted">Chưa có nhân viên nào.</td>
+           </tr>
+           {% endfor %}
+         </tbody>
+       </table>
+     </div>
+
+
+   </div>
+ </div>
+</body>
+
+
+{% endblock %}
+
+
+

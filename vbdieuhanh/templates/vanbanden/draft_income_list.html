@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Văn bản lưu tạm{% endblock %}
+{% block content %}
+<div class="container mt-4" style="background-color: #f7f7f7; padding: 20px; border-radius: 10px;">
+   <h2>📝 Danh sách Văn bản lưu tạm </h2>
+
+   {% if messages %}
+       {% for message in messages %}
+           <div class="alert alert-{{ message.tags }}">
+               {{ message }}
+           </div>
+       {% endfor %}
+   {% endif %}
+
+
+   <table class="table table-bordered table-striped mt-4 bg-white">
+       <thead>
+   <tr>
+       <th>STT</th>
+       <th>Loại văn bản</th>
+       <th>Nội dung</th>
+       <th>Trích yếu</th>
+       <th>Số ký hiệu</th>
+       <th>Người ký duyệt</th>
+       <th>Nơi ban hành</th>
+       <th>File</th>
+       <th>Độ khẩn</th>
+       <th>Thao tác</th> </tr>
+</thead>
+       <tbody>
+{% if documents %} <!-- SỬA: Dùng biến context 'documents' thay vì 'draft_documents' -->
+   {% for vb in documents %}
+   <tr>
+       <td>{{ forloop.counter }}</td>
+
+
+       <td>{{ vb.DocumentType.DocumentTypeName }}</td>
+       <td>{{ vb.Summary|default_if_none:"" }}</td>
+       <td>{{ vb.Abstract|default_if_none:"" }}</td>
+       <td>{{ vb.Symbol }}</td>
+       <td>{{ vb.Signer }}</td>
+       <td>{{ vb.IssuePlace }}</td>
+       <td>
+           {% if vb.File %}
+               <a href="{{ vb.File.url }}" target="_blank">Xem</a>
+           {% else %}
+               Không có
+           {% endif %}
+       </td>
+       <td><span class="badge bg-warning text-dark">{{ vb.get_Urgency_display }}</span></td>
+       <td>
+           <a href="{% url 'draft_income_detail' vb.pk %}" class="btn btn-sm btn-info">Sửa</a> <!-- Dùng URL đã có -->
+           <a href="{% url 'publish_draft_income' vb.pk %}" class="btn btn-sm btn-success"
+              onclick="return confirm('Bạn có chắc muốn 'Chuyển lãnh đạo duyệt' văn bản này?');">Chuyển lãnh đạo duyệt</a>
+       </td>
+   </tr>
+   {% endfor %}
+{% else %}
+   <tr><td colspan="11" class="text-center">Chưa có bản lưu tạm nào được lưu.</td></tr>
+{% endif %}
+</tbody>
+   </table>
+</div>
+
+
+{% endblock content %}

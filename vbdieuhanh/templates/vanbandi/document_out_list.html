@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+{% block title %}Văn bản đi{% endblock %}
+{% block content %}
+ <style>
+     /* Giữ nguyên CSS cũ */
+     body {
+       font-family: 'Montserrat', sans-serif;
+       background-color: #b8def7;
+       margin: 0;
+       padding: 0;
+       display: flex;
+     }
+    .page-title {
+       font-family: 'Poppins', sans-serif;
+       color: #2169ac;
+       margin-bottom: 25px;
+       font-weight: 600;
+     }
+     .divider {
+       border-top: 3px solid #ffffff;
+       opacity: 1;
+       margin-top: 5px;
+       margin-bottom: 20px;
+     }
+     .filter-box {
+         padding: 10px;
+         margin-bottom: 20px;
+     }
+      .table {
+        background: #fff;
+        overflow: hidden;
+        font-size: 14px;
+      }
+      .table th {
+        background-color: #2169ac;
+        color: #fff;
+        text-align: center;
+      }
+      .table td {
+        text-align: center;
+      }
+     .btn-search {
+         background-color: #2169ac;
+         color: white;
+     }
+     .btn-search:hover { background-color: #164b7d; color: white }
+     .status-approved { color: green; font-weight: bold; }
+     .status-pending { color: red; font-weight: bold; }
+     .text-primary {color: #2169ac !important; }
+     .status-filter {
+         display: flex;
+         align-items: center;
+         gap: 8px;
+     }
+     .status-filter label {
+         margin-bottom: 0;
+         font-weight: normal;
+     }
+     .status-filter select {
+         padding: 6px 12px;
+         background-color: #fff;
+         font-size: 14px;
+         cursor: pointer;
+         transition: all 0.2s ease;
+         min-width: 200px;
+     }
+     .status-filter select:hover {
+         border-color: #486cf0;
+         box-shadow: 0 0 5px rgba(72, 108, 240, 0.3);
+     }
+ </style>
+
+<div class="container mt-4">
+
+ <h3 class="page-title"><i class="fa-solid fa-arrow-left"></i> Văn bản đi</h3>
+ <div class="divider mb-3"></div>
+
+ <form method="get" class="filter-box">
+     <div class="row g-3">
+        <div class="col-md-4">
+             <label class="form-label">Trích yếu/Nội dung</label>
+             <input type="text" name="nd" class="form-control" value="{{ filters.nd|default:'' }}">
+         </div>
+
+         <div class="col-md-4">
+             <label class="form-label">Số ký hiệu</label>
+             <input type="text" name="sokyhieu" class="form-control" value="{{ filters.sokyhieu|default:'' }}">
+         </div>
+
+         <div class="col-md-4">
+             <label class="form-label">Nơi ban hành</label>
+             <input type="text" name="noibanhanh" class="form-control" value="{{ filters.noibanhanh|default:'' }}">
+         </div>
+
+        <div class="col-md-4">
+             <label class="form-label">Loại văn bản</label>
+             <select name="loaivanban" class="form-select">
+                 <option value="">-- Tất cả --</option>
+                 {% for t in document_types %}
+                     <option value="{{ t.DocumentTypeName }}" {% if filters.loaivanban == t.DocumentTypeName %}selected{% endif %}>{{ t.DocumentTypeName }}</option>
+                 {% endfor %}
+             </select>
+         </div>
+
+         <div class="col-md-4">
+             <label class="form-label">Ngày ban hành (Từ ngày)</label>
+             <input type="date" name="ngaybanhanh" class="form-control" value="{{ filters.ngaybanhanh|default:'' }}">
+         </div>
+
+         <div class="col-md-4">
+             <label class="form-label">Ngày ban hành (Đến ngày)</label>
+             <input type="date" name="ngaybanhanh_end" class="form-control" value="{{ filters.ngaybanhanh_end|default:'' }}">
+         </div>
+
+
+        <div class="col-md-4">
+             <label class="form-label">Người ký duyệt</label>
+             <input type="text" name="nguoikyduyet" class="form-control" value="{{ filters.nguoikyduyet|default:'' }}">
+         </div>
+
+         <div class="col-md-4">
+             <label class="form-label">Độ khẩn</label>
+             <select name="dokhan" class="form-select">
+                 <option value="">-- Tất cả --</option>
+                 {% for val, label in urgency_choices %}
+                     <option value="{{ val }}" {% if filters.dokhan == val %}selected{% endif %}>{{ label }}</option>
+                 {% endfor %}
+             </select>
+         </div>
+
+         <div class="col-md-4">
+             <label class="form-label">Ngày hết hiệu lực (Từ ngày)</label>
+             <input type="date" name="ngayhethieuluc" class="form-control" value="{{ filters.ngayhethieuluc|default:'' }}">
+         </div>
+
+         <div class="col-md-4">
+             <label class="form-label">Trạng thái</label>
+             <select name="status" class="form-select">
+                 <option value="">-- Tất cả --</option>
+                 {% for value, label in status_choices %}
+                     <option value="{{ value }}"
+                         {% if filters.status == value %}selected{% endif %}>
+                         {{ label }}
+                     </option>
+                 {% endfor %}
+             </select>
+         </div>
+
+     </div>
+
+     <div class="d-flex align-items-end justify-content-end mt-4">
+         <button type="submit" class="btn btn-search px-4">🔍 Tìm kiếm</button>
+     </div>
+
+     <p class="mt-2"><em>*Tìm thấy {{ count }} kết quả trên trang.</em></p>
+ </form>
+
+
+ <table class="table table-bordered table-striped align-middle text-center">
+     <thead>
+     <tr>
+         <th>STT</th>
+         <th>ID</th>
+         <th>Nội dung</th>
+         <th>Ngày ban hành</th>
+         <th>Người nhận</th>
+         <th>Độ khẩn</th>
+         <th>Nơi ban hành</th>
+         <th>Số ký hiệu</th>
+         <th>Loại văn bản</th>
+         <th>Người ký duyệt</th>
+         <th>Ngày hết hiệu lực</th>
+         <th>Trạng thái</th>
+     </tr>
+     </thead>
+     <tbody>
+     {% for d in documents %}
+         <tr onclick="window.location.href='{% url 'detail_document_out' d.DocumentOutID %}'" style="cursor:pointer;">
+             <td>{{ forloop.counter }}</td>
+             <td>{{ d.DocumentOutID }}</td>
+             <td>{{ d.Summary|truncatewords:8 }}</td>
+             <td>{{ d.IssuedDate }}</td>
+             <td>{{ d.Receiver }}</td>
+             <td>{{ d.Urgency }}</td>
+             <td>{{ d.IssuePlace }}</td>
+             <td>{{ d.Symbol }}</td>
+             <td>{{ d.DocumentType }}</td>
+             <td>{{ d.Signer }}</td>
+             <td>{{ d.ExpiredDate }}</td>
+             <td>{{ d.Status3 }} </td>
+         </tr>
+     {% empty %}
+         <tr><td colspan="12">Không tìm thấy văn bản phù hợp</td></tr>
+     {% endfor %}
+     </tbody>
+ </table>
+</div>
+
+{% endblock %}

@@ -1,0 +1,340 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* 1. CSS Giao diện chung (Giữ nguyên) */
+
+
+    /* Tiêu đề trang chính */
+    .page-title {
+        font-family: 'Poppins', sans-serif;
+        color: #2169ac;
+        margin-bottom: 15px;
+        font-weight: 600;
+        font-size: 24px;
+        margin-top: 0;
+    }
+
+    /* Breadcrumb link color */
+    .breadcrumb a {
+        color: #2169ac;
+    }
+
+    /* Labels */
+    .form-label {
+        font-weight: 600;
+        color: #2169ac; /* Labels màu xanh */
+        margin-bottom: 6px;
+        font-size: 14px;
+    }
+
+    /* Input và Select */
+    .form-control, .form-select {
+        padding: 8px 10px;
+        font-size: 14px;
+        height: 38px;
+        border-radius: 4px;
+        border: 1px solid #ced4da;
+    }
+    .input-group-sm .form-control, .input-group-sm .input-group-text {
+        height: 38px;
+        padding: 8px 10px;
+    }
+
+    /* 2. KHU VỰC TRA CỨU */
+    .search-section {
+        margin-bottom: 25px; /* Khoảng cách với phần bảng */
+    }
+
+    /* Tiêu đề TRA CỨU THÔNG TIN - HIGHLIGHT NỀN XANH ĐẬM, CHỮ TRẮNG */
+    .search-title {
+        background-color: #2169ac; /* Nền xanh đậm */
+        color: #ffffff !important; /* Chữ trắng */
+        font-size: 18px;
+        font-weight: 700 !important;
+        padding: 10px 20px; /* Padding để tạo khoảng trống */
+        border-top-left-radius: 8px; /* Bo góc trên */
+        border-top-right-radius: 8px;
+        margin-bottom: 0; /* Loại bỏ margin bottom mặc định */
+    }
+
+    /* Nút Tìm */
+    .btn-tim-custom {
+        background-color: #2169ac;
+        border-color: #2169ac;
+        color: #fff;
+        padding: 8px 20px;
+        font-weight: 600;
+        min-width: 100px;
+        border-radius: 4px;
+        float: right;
+    }
+    .btn-tim-custom:hover {
+        background-color: #1a5180;
+        border-color: #1a5180;
+    }
+
+    /* 3. KHU VỰC BẢNG */
+    .table-section {
+        margin-bottom: 20px;
+    }
+
+    /* Tiêu đề THÔNG TIN CHÍNH - HIGHLIGHT NỀN XANH ĐẬM, CHỮ TRẮNG */
+    .table-header-custom {
+        color: #2169ac !important; /* Chữ trắng */
+        font-size: 18px;
+        font-weight: 700 !important;
+        padding: 10px 20px;
+        border-top-left-radius: 8px;
+        border-top-right-radius: 8px;
+        margin-bottom: 0;
+    }
+
+    /* Container bảng */
+    .table-responsive-custom {
+        background-color: #fff; /* Nền trắng cho bảng */
+        border-bottom-left-radius: 8px;
+        border-bottom-right-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        border: 1px solid #dee2e6; /* Viền nhẹ cho toàn bộ khối bảng */
+        overflow: hidden; /* Đảm bảo bo góc */
+    }
+    .table {
+        border: none;
+        margin-bottom: 0;
+    }
+
+    /* Header bảng */
+    .table thead th {
+background-color: #2169ac !important; /* Đã chuyển sang #2169ac (xanh đậm) */
+        color: #fff !important;
+        text-align: center;
+        font-weight: 600;
+        /* Loại bỏ border bottom vì nó đã nằm trong header custom */
+    }
+
+    /* Giao diện Tabs */
+    .nav-tabs {
+        border-bottom: 1px solid #dee2e6;
+        margin-bottom: 0;
+    }
+    .nav-tabs .nav-item {
+        margin-bottom: -1px;
+    }
+    .nav-tabs .nav-link {
+        border: 1px solid transparent;
+        border-top-left-radius: 8px;
+        border-top-right-radius: 8px;
+        color: #2169ac;
+        font-weight: 600;
+        background-color: #e9ecef; /* Nền tab không active */
+        margin-right: 2px;
+    }
+    .nav-tabs .nav-link:hover {
+        border-color: #dee2e6 #dee2e6 #fff;
+    }
+    .nav-tabs .nav-link.active {
+        color: #fff;
+        background-color: #2169ac; /* Nền tab active */
+        border-color: #2169ac;
+    }
+
+    /* Body bảng */
+    .table td {
+        vertical-align: middle;
+        text-align: center;
+        padding: 0.75rem;
+    }
+    .table td:nth-child(3) { /* Cột Trích yếu/Nội dung */
+        text-align: left;
+    }
+    .table-hover tbody tr:hover {
+        background-color: #f0f4f7;
+    }
+
+    /* Nút Thao tác */
+    .btn-info {
+        background-color: #2169ac;
+        border-color: #2169ac;
+        color: #fff !important;
+    }
+    .btn-info:hover {
+        background-color: #1a5180;
+        border-color: #1a5180;
+    }
+
+    /* Điều chỉnh khối nội dung tab và khối tra cứu */
+    .tab-content-container {
+        /* Bắt đầu sau nav-tabs */
+        background-color: #fff;
+        border: 1px solid #dee2e6;
+        border-top: none; /* Loại bỏ viền trên do nav-tabs đã có */
+        border-radius: 0 0 8px 8px;
+        padding: 0 20px 20px 20px; /* Chỉ padding bên trong */
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        margin-bottom: 20px;
+    }
+
+    /* Định kiểu lại khối tra cứu để nằm trong Tab Content */
+    .p-3.border.border-top-0.bg-light.mb-4 {
+        background-color: transparent !important; /* Loại bỏ nền light */
+        border: none !important; /* Loại bỏ border */
+        padding: 20px 0 0 0 !important; /* Điều chỉnh padding */
+    }
+    .font-weight-bold.text-gray-700.mb-3 {
+        /* Loại bỏ tiêu đề cũ, sẽ dùng tiêu đề mới */
+        display: none;
+    }
+    /* Loại bỏ thẻ card cũ */
+    .card.shadow.mb-4 {
+        box-shadow: none !important;
+        border: none !important;
+        background-color: transparent !important;
+    }
+    .card-body {
+        padding: 0 !important;
+    }
+</style>
+
+<div class="content-wrapper">
+
+    <h2 class="page-title">VĂN BẢN NỘI BỘ</h2>
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item"><a href="{% url 'role_redirect' %}">Trang chủ</a></li>
+        <li class="breadcrumb-item"><a href="#">Văn bản nội bộ</a></li>
+        <li class="breadcrumb-item active">Cấp số văn bản nội bộ</li>
+</ol>
+
+    <div class="p-0">
+        <div class="p-0">
+
+            <ul class="nav nav-tabs" id="capSoTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <a class="nav-link {% if active_tab == 'cho_cap_so' %}active{% endif %}"
+                       href="{% url 'vb_noi_bo_cap_so' %}?status=cho_cap_so"
+                       role="tab">VBNB chờ cấp số</a>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <a class="nav-link {% if active_tab == 'da_cap_so' %}active{% endif %}"
+                       href="{% url 'vb_noi_bo_cap_so' %}?status=da_cap_so"
+                       role="tab">VBNB đã được cấp số</a>
+                </li>
+            </ul>
+
+            <div class="tab-content-container">
+
+                <h6 class="search-title mt-4" style="border-radius: 8px 8px 0 0; display: none;">TRA CỨU THÔNG TIN</h6>
+
+                <div class="p-3 border border-top-0 bg-light mb-4">
+                    <h6 class="font-weight-bold text-gray-700 mb-3">TRA CỨU THÔNG TIN</h6>
+                    <form class="row g-3" method="GET">
+                        <input type="hidden" name="status" value="{{ active_tab }}">
+
+                        <div class="col-md-4">
+                            <label for="search_so_ky_hieu" class="form-label">Số ký hiệu</label>
+                            <input type="text" class="form-control form-control-sm" id="search_so_ky_hieu"
+                                   name="so_hieu"
+                                   placeholder="Nhập Số ký hiệu"
+                                   value="{{ request.GET.so_hieu|default:'' }}">
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="search_cap_do" class="form-label">Cấp độ</label>
+                            <select class="form-select form-select-sm" id="search_cap_do" name="cap_do">
+                                <option value="">Tất cả</option>
+                                <option value="BT" {% if request.GET.cap_do == 'BT' %}selected{% endif %}>Bình thường</option>
+                                <option value="KT" {% if request.GET.cap_do == 'KT' %}selected{% endif %}>Khẩn</option>
+                                <option value="HT" {% if request.GET.cap_do == 'HT' %}selected{% endif %}>Hỏa tốc</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="search_ngay_gui" class="form-label">Ngày gửi</label>
+                            <div class="input-group input-group-sm">
+                                <input type="date" class="form-control" name="ngay_gui_start"
+                                       placeholder="dd/mm/yyyy"
+                                       value="{{ request.GET.ngay_gui_start|default:'' }}">
+<span class="input-group-text">-</span>
+                                <input type="date" class="form-control" name="ngay_gui_end"
+                                       placeholder="dd/mm/yyyy"
+                                       value="{{ request.GET.ngay_gui_end|default:'' }}">
+                            </div>
+                        </div>
+
+
+                        <div class="col-12 mt-3 text-end">
+                            <button type="submit" class="btn btn-tim-custom"><i class="fas fa-search"></i> Tìm</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="table-section">
+                    <h6 class="table-header-custom">THÔNG TIN CHÍNH</h6>
+
+                    <div class="table-responsive table-responsive-custom">
+                        <table class="table table-bordered table-hover table-sm" style="font-size: 0.9rem;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 50px;">STT</th>
+                                    <th style="width: 80px;">Cấp độ</th>
+                                    <th>Trích yếu</th>
+                                    <th style="width: 120px;">Số ký hiệu</th>
+                                    <th style="width: 150px;">Người gửi</th>
+                                    <th style="width: 120px;">Ngày gửi</th>
+                                    <th style="width: 80px;">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for doc in documents %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>
+                                        {% if doc.cap_do == 'HT' %}
+                                            <span class="text-danger fw-bold">★ HT</span>
+                                        {% elif doc.cap_do == 'KT' %}
+                                            <span class="text-warning fw-bold">★ KT</span>
+                                        {% elif doc.cap_do == 'BT' %}
+                                            <span class="text-success fw-bold">★ BT</span>
+                                        {% else %}
+                                            <span class="text-muted">N/A</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-start">{{ doc.trich_yeu }}</td>
+                                    <td>{{ doc.so_hieu|default_if_none:'(Chưa có)' }}</td>
+                                    <td>{{ doc.nguoi_gui }}</td>
+                                    <td>{{ doc.ngay_gui|date:"d/m/Y H:i" }}</td>
+                                    <td>
+<a href="{% url 'vb_noi_bo_chi_tiet_van_thu' document_id=doc.pk %}" class="btn btn-info btn-sm p-1" title="Xem chi tiết">
+                                            <i class="fas fa-eye"></i> Chi tiết
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="7" class="text-center">Không có văn bản nào trong danh sách này.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <small class="text-muted">Tìm thấy {{ documents|length }} kết quả trên 1 trang.</small>
+                        <small>
+                            <span class="me-2">Cấp độ:</span>
+                            <span class="text-success me-2">● Bình thường</span>
+                            <span class="text-warning me-2">● Khẩn</span>
+                            <span class="text-danger me-2">● Hỏa tốc</span>
+
+                        </small>
+                    </div>
+                    <div class="mt-3">
+                        <p class="text-muted"><small>Ghi chú: Văn bản đã kí/số</small></p>
+                    </div>
+
+                </div>
+                </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

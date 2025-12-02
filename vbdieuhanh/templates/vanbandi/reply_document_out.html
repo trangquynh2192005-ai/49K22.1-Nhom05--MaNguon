@@ -1,0 +1,251 @@
+{% extends 'base.html' %}
+{% block title %}Phản hồi văn bản đi{% endblock %}
+{% block content %}
+
+<style>
+    /* -------------------------------------- */
+    /* CSS CƠ BẢN CHO FORM TRẢ LỜI */
+    /* -------------------------------------- */
+    .container-fluid {
+        padding: 15px;
+    }
+
+    /* GIẢM SIZE KHUNG CHỨA CHÍNH */
+    .doc-container {
+        width: 90%;
+        max-width: 900px;
+        margin: 10px auto;
+    }
+
+    .main-title-section {
+        color: #2169ac;
+        font-weight: bold;
+        padding-bottom: 5px;
+        margin-bottom: 10px !important;
+    }
+
+    .card {
+        border: 1px solid #ddd;
+        background: #fff;
+        margin-bottom: 15px;
+        border-radius: 4px;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        font-size: 0.95rem;
+    }
+
+    .card-header {
+        background-color: #2169ac !important;
+        color: white;
+        font-weight: bold;
+        padding: 8px 12px;
+        font-size: 1rem;
+        border-bottom: 1px solid #ddd;
+    }
+
+    .form-label {
+        font-weight: bold;
+        color: #2169ac;
+        font-size: 0.95rem;
+    }
+
+    .btn-submit-reply {
+        background-color: #28a745;
+        color: white;
+        font-weight: bold;
+        padding: 8px 15px;
+    }
+
+    .btn-secondary {
+        background-color: #6c757d;
+        color: white;
+        padding: 8px 15px;
+    }
+
+    .reply-form-container {
+        background-color: #fff;
+        padding: 15px;
+        border-radius: 5px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    /* TỐI ƯU HÓA BẢNG CHI TIẾT */
+    .table-units th, .table-units td {
+        padding: 6px;
+        font-size: 0.9rem;
+    }
+    .table-units th {
+        width: 15%;
+    }
+
+    /* CHỈNH SỬA CHO BẢNG LỊCH SỬ PHẢN HỒI (Đã đồng bộ style) */
+    .table-feedback th {
+        background-color:#2169ac ;
+        color: #fff;
+        font-size: 0.9rem;
+        text-align: center;
+        font-weight: bold;
+        padding: 8px 6px;
+    }
+
+    .table-feedback td {
+        word-wrap: break-word;
+        max-width: 300px;
+        text-align: center;
+        font-size: 0.9rem;
+        background-color: #fff !important;
+        color: #333;
+    }
+
+    /* Căn trái cho cột Nội dung phản hồi */
+    .table-feedback tbody tr td:nth-child(3) {
+        text-align: left !important;
+    }
+</style>
+
+<div class="container-fluid doc-container">
+    <h5 class="main-title-section">
+        <span class="me-2">&larr;</span> PHẢN HỒI VĂN BẢN ĐI
+    </h5>
+
+    <div class="card shadow-sm">
+        <div class="card-header">
+            Thông tin Chi tiết Văn bản
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-bordered table-striped align-middle table-units m-0">
+                <tbody>
+                    <tr>
+                        <th style="width: 15%;">Trích yếu</th>
+<td colspan="5">{{ document.Abstract }}</td>
+                    </tr>
+                    <tr>
+                        <th>Số ký hiệu</th>
+                        <td>{{ document.Symbol }}</td>
+                        <th>Người nhận</th>
+                        <td colspan="3">{{ document.Sender }}</td>
+                    </tr>
+                    <tr>
+                        <th>Ngày ban hành</th>
+                        <td>{{ document.IssuedDate|date:"d/m/Y" }}</td>
+                        <th>Nơi ban hành</th>
+                        <td>{{ document.Receiver_unit }}</td>
+                    <tr>
+                        <th>Số đến</th>
+                        <td>{{ document.IncomingNumber }}</td>
+                        <th>Số trang</th>
+                        <td>{{ document.PageCount }}</td>
+                    </tr>
+                    <tr>
+                        <th>Loại văn bản</th>
+                        <td>{{ document.DocumentType }}</td>
+                        <th>Độ khẩn</th>
+                        <td>{{ document.Urgency }}</td>
+                    </tr>
+                    <tr>
+                        <th>File đính kèm</th>
+                        <td colspan="5">
+                            {% if document.File %}
+                                <a href="{{ document.File.url }}" target="_blank">{{ document.File.name }}</a>
+                            {% else %}
+                                Không có
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th style="width: 15%;">Nội dung</th>
+                        <td colspan="5">{{ document.Summary }}</td>
+                    </tr>
+                    <tr>
+                        <th>Ngày hết hạn</th>
+                        <td>{{ document.ExpiredDate|date:"d/m/Y" }}</td>
+                        <th>Người ký duyệt</th>
+                        <td>{{ document.Signer }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <h5 class="mt-3 mb-2" style="color: #2169ac; font-size: 1rem;">NỘI DUNG PHẢN HỒI</h5>
+    <div class="reply-form-container mb-3">
+        <form method="POST" enctype="multipart/form-data" action="{% url 'reply_document_out' pk=document.pk %}">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label for="reply_content" class="form-label">Nội dung trả lời/xử lý:</label>
+                <textarea class="form-control" id="reply_content" name="reply_content" rows="6" placeholder="Nhập nội dung xử lý hoặc trả lời văn bản..." required></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label for="attachment" class="form-label">Tệp đính kèm (nếu có):</label>
+                <input type="file" class="form-control" id="attachment" name="attachment">
+<small class="form-text text-muted">Chọn tệp (ví dụ: văn bản trả lời đã ký, tài liệu liên quan).</small>
+            </div>
+
+<div class="mb-3">
+        <label for="id_receiver" class="form-label">Người nhận xử lý (*)</label>
+        <select name="receiver" id="id_receiver" class="form-select" required>
+            <option value="">--- Chọn người nhận ---</option>
+            {% for receiver_profile in possible_receivers %}
+                <option value="{{ receiver_profile.pk }}"
+                        {% if receiver_profile.pk|stringformat:"s" == receiver_id_value|stringformat:"s" %}selected{% endif %}>
+                    {{ receiver_profile.last_name }} {{ receiver_profile.first_name }} ({{ receiver_profile.user.username }})
+                </option>
+            {% endfor %}
+        </select>
+        {% if not receiver_id_value and request.method == 'POST' %}
+            <div class="invalid-feedback d-block">Vui lòng chọn người nhận phản hồi/xử lý.</div>
+        {% endif %}
+    </div>
+            <div class="d-flex justify-content-start pt-2">
+                <button type="submit" class="btn btn-submit-reply me-3">
+                    <i class="fas fa-paper-plane me-2"></i> Gửi Phản hồi
+                </button>
+                <a href="{% url 'detail_document_out' pk=document.pk %}" class="btn btn-secondary">
+                    <i class="fas fa-times me-2"></i> Hủy
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header">Lịch sử Phản hồi/Xử lý</div>
+        <div class="card-body p-0">
+            <table class="table table-bordered align-middle table-feedback m-0">
+                <thead>
+                    <tr>
+                        <th style="width: 15%;">Người gửi</th>
+                        <th style="width: 15%;">Người nhận</th>
+                        <th style="width: 40%;">Nội dung phản hồi</th>
+                        <th style="width: 15%;">Tệp đính kèm</th>
+                        <th style="width: 15%;">Ngày gửi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in feedback_history %}
+                    <tr>
+                        <td>{{ item.sender }}</td>
+                        <td>{{ item.receiver }}</td>
+                        <td style="text-align: left;">{{ item.content }}</td>
+                        <td>
+                            {% if item.File %}
+                                <a href="{{ item.File.url }}" target="_blank">Xem File</a>
+                            {% else %}
+                                Không có
+                            {% endif %}
+                        </td>
+                        <td>{{ item.created_at|date:"d/m/Y H:i" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+<td colspan="5" class="text-muted text-center">Chưa có lịch sử phản hồi/xử lý.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

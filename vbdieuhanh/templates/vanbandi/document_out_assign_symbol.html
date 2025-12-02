@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% load static %}
+{% load widget_tweaks %}
+{% block content %}
+
+<style>
+    /* 1. CSS Giao diện chung */
+    body, .content-wrapper {
+        background-color: #b8def7 !important;
+        padding-top: 20px;
+    }
+
+    /* Tiêu đề trang chính */
+    .page-title {
+        font-family: 'Poppins', sans-serif;
+        color: #2169ac;
+        margin-bottom: 15px;
+        font-weight: 600;
+        font-size: 24px;
+        margin-top: 0;
+    }
+
+    /* Breadcrumb link color */
+    .breadcrumb a {
+        color: #2169ac;
+    }
+
+    /* Labels */
+    .form-label {
+        font-weight: 600;
+        color: #2169ac;
+        margin-bottom: 6px;
+        font-size: 14px;
+    }
+
+    /* Input và Select */
+    .form-control, .form-select {
+        padding: 8px 10px;
+        font-size: 14px;
+        border-radius: 4px;
+        border: 1px solid #ced4da;
+    }
+
+    /* Style khối chính */
+    .card.shadow.mb-4 {
+       border: none;
+       border-radius: 8px;
+       box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1) !important;
+       background-color: #fff;
+    }
+
+    /* Header thông tin chính (Màu xanh đậm) */
+    .info-header {
+        background-color: #2169ac;
+        color: white;
+        padding: 12px 15px;
+        margin: -20px -20px 20px -20px;
+        border-radius: 8px 8px 0 0;
+        font-weight: 600;
+        font-size: 16px;
+    }
+
+    /* Tiêu đề nhóm thông tin */
+    .section-title {
+        font-weight: 700;
+        color: #2169ac;
+        border-bottom: 2px solid #2169ac;
+        padding-bottom: 5px;
+        margin-top: 20px;
+        margin-bottom: 15px;
+    }
+
+    /* Nút Cấp số */
+    .btn-cap-so {
+        background-color: #28a745 !important;
+        border-color: #28a745 !important;
+        font-weight: 600;
+        padding: 10px 20px;
+    }
+    .btn-cap-so:hover {
+        background-color: #218838 !important;
+        border-color: #1e7e34 !important;
+    }
+    .btn-quay-lai {
+        font-weight: 600;
+        padding: 10px 20px;
+    }
+</style>
+
+<div class="content-wrapper">
+    <h2 class="page-title">CẤP SỐ VĂN BẢN ĐI</h2>
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Trang chủ</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'assign_symbol_out' %}">VBĐ chờ cấp số</a></li>
+        <li class="breadcrumb-item active">Cấp số</li>
+    </ol>
+
+    {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card shadow mb-4">
+        <div class="card-body p-4">
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="row g-4">
+
+                    <h5 class="info-header">THÔNG TIN CHÍNH</h5>
+
+                    <div class="col-12">
+                        <label for="id_abstract" class="form-label">Trích yếu (*)</label>
+                        <textarea class="form-control" id="id_abstract" rows="2" readonly>{{ document.Abstract|default:"[Trích yếu chưa có]" }}</textarea>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Cơ quan ban hành</label>
+                        <input type="text" class="form-control" value="{{ document.IssueDept|default:'Phòng Nhân sự' }}" readonly>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Nơi lưu bản chính</label>
+                        <input type="text" class="form-control" value="{{ document.IssuePlace|default:'Phòng Nhân sự' }}" readonly>
+                    </div>
+
+                    <h5 class="section-title mt-4">THÔNG TIN CẤP SỐ</h5>
+
+                    <div class="col-md-6">
+                        <label for="{{ form.Symbol.id_for_label }}" class="form-label">{{ form.Symbol.label }} (*)</label>
+                        {% render_field form.Symbol class="form-control" placeholder="Nhập Số ký hiệu" %}
+                        {% for error in form.Symbol.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="{{ form.Signer.id_for_label }}" class="form-label">{{ form.Signer.label }} (*)</label>
+                        {% render_field form.Signer class="form-control" placeholder="Người ký duyệt" %}
+                        {% for error in form.Signer.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="{{ form.IssuedDate.id_for_label }}" class="form-label">{{ form.IssuedDate.label }} (*)</label>
+                        {% render_field form.IssuedDate class="form-control" type="date" %}
+                        {% for error in form.IssuedDate.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="{{ form.DocumentType.id_for_label }}" class="form-label">{{ form.DocumentType.label }} (*)</label>
+                        {% render_field form.DocumentType class="form-select" %}
+                        {% for error in form.DocumentType.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                    </div>
+
+                    </div>
+
+                <div class="mt-5 border-top pt-3 text-end">
+                    <button type="submit" class="btn btn-cap-so me-3"><i class="fas fa-barcode me-2"></i> Cấp Số Văn Bản Đi</button>
+                    <a href="{% url 'detail_assign_symbol' document.pk %}" class="btn btn-light btn-quay-lai"><i class="fas fa-undo me-2"></i> Quay Lại</a>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

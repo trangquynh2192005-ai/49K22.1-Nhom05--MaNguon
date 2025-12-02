@@ -1,0 +1,249 @@
+{% load i18n static %}
+
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>{% translate 'Đăng nhập hệ thống' %}</title>
+
+
+   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+
+   {{ form.media }}
+
+
+   <style>
+       /* Đặt font chữ và màu nền toàn trang */
+       body {
+           font-family: 'Segoe UI', sans-serif;
+           background: linear-gradient(135deg, #c9e7ff, #f3f8ff);
+           height: 100vh;
+           display: flex;
+           justify-content: center;
+           align-items: center;
+       }
+
+
+       /* Khung tổng của thẻ đăng nhập */
+       .login-box {
+           background: #fff;
+           border-radius: 15px;
+           box-shadow: 0px 5px 15px rgba(0,0,0,0.2);
+           display: flex;
+           overflow: hidden;
+           width: 750px;
+           max-width: 95%;
+       }
+
+
+       /* Cột bên trái chứa hình ảnh minh họa */
+       .login-left {
+           flex: 1;
+           background: linear-gradient(180deg, #e8f3ff, #f9fcff);
+           display: flex;
+           justify-content: center;
+           align-items: center;
+           padding: 30px;
+       }
+
+
+       /* Cài đặt hình minh họa */
+       .login-left img {
+           width: 100%;
+           max-width: 300px;
+       }
+
+
+       /* Cột bên phải chứa form đăng nhập */
+       .login-right {
+           flex: 1;
+           padding: 40px 35px;
+           display: flex;
+           flex-direction: column;
+           justify-content: center;
+       }
+
+
+       /* Tiêu đề “Đăng nhập hệ thống” */
+       .login-right h2 {
+           font-weight: bold;
+           color: #2169ac;
+           text-align: center;
+           margin-bottom: 30px;
+       }
+
+
+       /* Định dạng ô nhập */
+       .form-control {
+           height: 45px;
+       }
+
+
+       /* Nút đăng nhập */
+       .btn-login {
+           background-color: #fcbf49;
+           color: #fff;
+           height: 45px;
+           font-weight: bold;
+           width: 100%;
+           margin-top: 15px;
+           padding: 0;
+           line-height: 45px;
+           border: none;
+       }
+
+
+       /* Hiệu ứng khi rê chuột vào nút */
+       .btn-login:hover {
+           background-color: #f8a700;
+       }
+
+
+       /* Dòng chữ footer dưới cùng */
+       .footer-text {
+           text-align: center;
+           margin-top: 10px;
+           font-size: 14px;
+       }
+
+
+       /* Định dạng đường link trong footer */
+       .footer-text a {
+           color: #3b58f0;
+           text-decoration: none;
+       }
+
+
+       .footer-text a:hover {
+           text-decoration: underline;
+       }
+
+
+       /* CSS cho lỗi Django form */
+       .errornote {
+           color: #dc3545;
+           font-weight: bold;
+           text-align: center;
+           margin-bottom: 15px;
+           border: 1px solid #dc3545;
+           padding: 10px;
+           border-radius: 5px;
+           background-color: #f8d7da;
+       }
+       .errorlist {
+           list-style: none;
+           padding: 0;
+           margin-top: 5px;
+           color: #dc3545;
+           font-size: 14px;
+       }
+   </style>
+</head>
+<body>
+
+
+<div class="login-box">
+   <div class="login-left">
+       <img src="https://png.pngtree.com/png-clipart/20220616/original/pngtree-people-working-graphic-design-with-computer-flat-vector-illustration-png-image_8089603.png" alt="login illustration">
+   </div>
+
+
+   <div class="login-right">
+       <h2>{% translate 'Đăng nhập hệ thống' %}</h2>
+
+
+       {% if form.non_field_errors %}
+           {% for error in form.non_field_errors %}
+               <p class="errornote">{{ error }}</p>
+           {% endfor %}
+       {% endif %}
+
+
+       {% if form.errors and not form.non_field_errors %}
+           <p class="errornote">
+           {% blocktranslate count counter=form.errors.items|length %}
+           Vui lòng sửa lỗi bên dưới.
+           {% plural %}
+           Vui lòng sửa các lỗi bên dưới.
+           {% endblocktranslate %}
+           </p>
+       {% endif %}
+
+
+
+
+
+
+       <form action="{% url 'accounts:login' %}" method="post" id="login-form">
+           {% csrf_token %}
+
+
+           <div class="form-group mb-3">
+               <div class="input-group">
+                   <span class="input-group-text"><i class="fa-solid fa-user"></i></span>
+                   <input type="text"
+                          name="{{ form.username.name }}"
+                          class="form-control"
+                          placeholder="Tên đăng nhập"
+                          required
+                          id="{{ form.username.id_for_label }}"
+                          value="{{ form.username.value|default:'' }}"
+                          {% if form.username.field.max_length %} maxlength="{{ form.username.field.max_length }}"{% endif %}
+                          >
+               </div>
+               {{ form.username.errors }}
+           </div>
+
+
+           <div class="form-group mb-3">
+               <div class="input-group">
+                   <span class="input-group-text"><i class="fa-solid fa-lock"></i></span>
+                   <input type="password"
+                          name="{{ form.password.name }}"
+                          class="form-control"
+                          placeholder="Mật khẩu"
+                          required
+                          id="{{ form.password.id_for_label }}"
+                          >
+               </div>
+               {{ form.password.errors }}
+
+
+               <input type="hidden" name="next" value="{{ next }}">
+           </div>
+
+
+           <div class="submit-row">
+               <input type="submit" value="{% translate 'Đăng nhập' %}" class="btn btn-login">
+           </div>
+
+
+           {% url 'accounts:password_reset' as password_reset_url %}
+           {% if password_reset_url %}
+           <div class="footer-text">
+               <a href="{{ password_reset_url }}">
+                   {% translate 'Quên mật khẩu hoặc tên đăng nhập?' %}
+               </a>
+           </div>
+           {% endif %}
+
+
+       </form>
+
+
+       <div class="footer-text">
+           Quản lý văn bản nội bộ code bởi <a href="mailto:nhom5@gmail.com">nhom5@gmail.com</a>
+       </div>
+   </div>
+</div>
+
+
+</body>
+</html>
+
+
+

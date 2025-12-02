@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+{% block title %}Chi tiết văn bản đi{% endblock %}
+{% block content %}
+<style>
+/* ... (GIỮ NGUYÊN CSS CỦA BẠN) ... */
+
+/* Thêm style cho nút Duyệt nếu cần nổi bật */
+.btn-approve {
+    background-color: #28a745; /* Màu xanh lá cho nút duyệt */
+    border-color: #28a745;
+    color: white;
+}
+.btn-approve:hover {
+    background-color: #1e7e34;
+    border-color: #1c7430;
+}
+
+</style>
+
+
+<div class="doc-container">
+    <h3 style="text-align: center; color: #2169ac;">Chi tiết văn bản đi</h3>
+    <div class="divider mb-2"></div>
+
+    <table class="table table-bordered table-striped align-middle table-units">
+        <tbody>
+            <tr>
+                <th style="width: 15%;">Trích yếu</th>
+                <td colspan="5">{{ document.Abstract }}</td>
+            </tr>
+            <tr>
+                <th>Số ký hiệu</th>
+                <td>{{ document.Symbol }}</td>
+                <th>Người nhận</th>
+                <td colspan="3">{{ document.Sender }}</td>
+            </tr>
+            <tr>
+                <th>Ngày ban hành</th>
+                <td>{{ document.IssuedDate|date:"d/m/Y" }}</td>
+                <th>Nơi ban hành</th>
+                <td>{{ document.Receiver_unit }}</td>
+            </tr>
+            <tr>
+                <th>Số đến</th>
+                <td>{{ document.IncomingNumber }}</td>
+                <th>Số trang</th>
+                <td>{{ document.PageCount }}</td>
+            </tr>
+            <tr>
+                <th>Loại văn bản</th>
+                <td>{{ document.DocumentType }}</td>
+                <th>Độ khẩn</th>
+                <td>{{ document.Urgency }}</td>
+            </tr>
+            <tr>
+                <th>File đính kèm</th>
+                <td colspan="5">
+                    {% if document.File %}
+                    <a href="{{ document.File.url }}" target="_blank">{{ document.File.name }}</a>
+                    {% else %}
+                    Không có
+                    {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <th style="width: 15%;">Nội dung</th>
+                <td colspan="5">{{ document.Summary }}</td>
+            </tr>
+            <tr>
+                <th>Ngày hết hạn</th>
+                <td>{{ document.ExpiredDate|date:"d/m/Y" }}</td>
+                <th>Người ký duyệt</th>
+                <td>{{ document.Signer }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="card">
+        <div class="card-header">Lịch sử chuyển xử lý</div>
+        <div class="card-body">
+            <table class="table table-history">
+                <thead>
+                    <tr>
+                        <th>Người gửi</th>
+                        <th>Người nhận</th>
+                        <th>Trạng thái</th>
+                        <th>Vai trò</th>
+                        <th>Nội dung xử lý</th>
+                        <th>File bổ sung</th>
+                        <th>Ngày gửi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in transfers %}
+                    <tr>
+                        <td>{{ t.sender }}</td>
+                        <td>{{ t.receiver }}</td>
+                        <td>
+                            {% if t.status == 'Đang xử lý' %}
+                            <span class="status-clickable" data-id="{{ t.id }}"
+                                style="cursor:pointer; color:blue; text-decoration:underline;">
+                                {{ t.status }}
+                            </span>
+                            {% else %}
+                            <span style="color:green;">{{ t.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ t.role }}</td>
+                        <td>{{ t.note }}</td>
+                        <td>
+                            {% if t.File %}
+                            <a href="{{ t.File.url }}" target="_blank">{{ t.File.name }}</a>
+                            {% else %}
+                            Không có
+                            {% endif %}
+                        </td>
+                        <td>{{ t.transfer_date|date:"d/m/Y H:i" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-muted text-center">Chưa có dữ liệu chuyển xử lý</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+<hr class="mt-4">
+
+
+<div class="d-flex justify-content-center gap-3 mt-3">
+
+
+    {% csrf_token %} {% if can_approve %}
+    <form method="POST" action="{% url 'approve_document_out' document.pk %}" style="display: inline; margin-right: 10px;">
+        {% csrf_token %} <button type="submit" class="btn btn-approve action-button"
+                onclick="return confirm('Bạn có chắc chắn muốn DUYỆT văn bản này không?');">
+            <i class="fas fa-check-circle me-2"></i> Duyệt
+        </button>
+    </form>
+    {% endif %}
+
+
+
+    <a href="{% url 'update_document_out' document.pk %}" class="btn btn-primary action-button">
+        <i class="fas fa-edit"></i> Cập nhật
+    </a>
+
+    <a href="{% url 'transfer_document_out' document.pk %}" class="btn btn-primary action-button">
+        🔁 Chuyển xử lý
+    </a>
+
+    <a href="{% url 'process_out_saved' %}" class="btn btn-secondary action-button">
+        <i class="fas fa-undo me-2"></i> Trở về
+    </a>
+
+</div>
+
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Logic cập nhật trạng thái
+        document.querySelectorAll('.status-clickable').forEach(function(el) {
+            el.addEventListener('click', function() {
+                const transferId = this.dataset.id;
+                // GIẢ ĐỊNH: URL update status của bạn là /transfer/update-status/<int:transferId>/
+                fetch(`/transfer/update-status/${transferId}/`, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': '{{ csrf_token }}'
+                        },
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            this.textContent = data.new_status;
+                            this.style.color = 'green';
+                        } else {
+                            alert(data.message);
+                        }
+                    })
+                    .catch(error => console.error('Lỗi khi cập nhật trạng thái:', error));
+            });
+        });
+    });
+</script>
+
+
+{% endblock %}

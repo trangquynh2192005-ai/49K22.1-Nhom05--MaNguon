@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+
+<style>
+    /* 1. CSS Giao diện chung */
+    body, .content-wrapper {
+        background-color: #b8def7 !important;
+        padding-top: 20px;
+    }
+
+    /* Tiêu đề trang chính */
+    .page-title {
+        font-family: 'Poppins', sans-serif;
+        color: #2169ac;
+        margin-bottom: 15px;
+        font-weight: 600;
+        font-size: 24px;
+        margin-top: 0;
+    }
+
+    /* Breadcrumb link color */
+    .breadcrumb a {
+        color: #2169ac;
+    }
+
+    /* Style khối chính */
+    .card.shadow.mb-4 {
+       border: none;
+       border-radius: 8px;
+       box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1) !important;
+       background-color: #fff;
+    }
+
+    /* Header thông tin chính (Màu xanh đậm) */
+    .info-header {
+        background-color: #2169ac;
+        color: white;
+        padding: 12px 15px;
+        margin: -20px -20px 20px -20px; /* Điều chỉnh margin để kéo dài ra biên card-body */
+        border-radius: 8px 8px 0 0;
+        font-weight: 600;
+        font-size: 16px;
+    }
+
+    /* Chi tiết thông tin (Sử dụng Flexbox cho 2 cột) */
+    .detail-section {
+        display: flex;
+        flex-wrap: wrap;
+        margin-bottom: 15px;
+    }
+    .detail-item {
+        width: 50%; /* Chia đôi theo cột */
+        display: flex;
+        margin-bottom: 5px;
+        font-size: 14px;
+    }
+    .detail-label {
+        font-weight: 600;
+        color: #34495e;
+        flex: 0 0 120px; /* Độ rộng cố định cho label */
+        margin-right: 10px;
+    }
+    .detail-value {
+        color: #2c3e50;
+        flex: 1;
+    }
+    .detail-value.abstract {
+        width: 100%;
+        margin-top: -10px; /* Điều chỉnh vị trí của trích yếu */
+    }
+
+    /* Dòng phân cách nội dung */
+    .section-divider {
+        border-top: 1px solid #dee2e6;
+        margin: 20px 0;
+    }
+
+    /* Các nút thao tác */
+    .btn-cap-so {
+        background-color: #28a745 !important;
+        border-color: #28a745 !important;
+        font-weight: 600;
+        padding: 10px 20px;
+        box-shadow: 0 2px 4px rgba(40, 167, 69, 0.4);
+    }
+    .btn-tra-ve {
+        background-color: #ffc107 !important;
+        border-color: #ffc107 !important;
+        color: #343a40 !important;
+        font-weight: 600;
+        padding: 10px 20px;
+        box-shadow: 0 2px 4px rgba(255, 193, 7, 0.4);
+    }
+
+    /* Responsive cho mobile */
+    @media (max-width: 768px) {
+        .detail-item {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="content-wrapper">
+    <h2 class="page-title">CHI TIẾT VĂN BẢN ĐI</h2>
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Trang chủ</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'assign_symbol_out' %}">VBĐ chờ cấp số</a></li>
+        <li class="breadcrumb-item active">Chi tiết xử lý</li>
+    </ol>
+
+    <div class="card shadow mb-4">
+        <div class="card-body p-4">
+
+            <h4 class="info-header">THÔNG TIN CHÍNH VĂN BẢN: {{ document.Abstract|default:"[Trích yếu]" }}</h4>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="detail-section">
+                        <div class="detail-item">
+                            <span class="detail-label">Trích yếu:</span>
+                            <span class="detail-value text-danger">{{ document.Abstract|default:"[Trích yếu]" }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Số ký hiệu:</span>
+                            <span class="detail-value text-danger">{{ document.Symbol|default:"Chưa có" }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Phòng ban ban hành:</span>
+                            <span class="detail-value">{{ document.IssueDept|default:"[Phòng ban]" }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Nơi lưu bản chính:</span>
+                            <span class="detail-value">{{ document.IssuePlace|default:"[Nơi lưu]" }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Người ký văn bản:</span>
+                            <span class="detail-value">{{ document.Signer|default:"[Người ký]" }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-section">
+                        <div class="detail-item">
+                            <span class="detail-label">Lĩnh vực văn bản:</span>
+                            <span class="detail-value">{{ document.DocumentType|default:"[Loại VB]" }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Loại văn bản:</span>
+                            <span class="detail-value">{{ document.DocumentType|default:"[Loại VB]" }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Cấp độ:</span>
+                            <span class="detail-value">{{ document.Urgency|default:"BT" }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Người gửi:</span>
+                            <span class="detail-value">{{ document.sender.full_name|default:"nhanvien" }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Ngày gửi:</span>
+                            <span class="detail-value">{{ document.DateSent|date:"d/m/Y H:i" }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-divider"></div>
+            <h5 class="fw-bold mb-3">Văn bản đính kèm</h5>
+            <div>
+                {% if document.AttachedFile %}
+                    <a href="{{ document.AttachedFile.url }}" class="btn btn-outline-primary btn-sm" target="_blank">
+                        <i class="fas fa-download me-2"></i> Tải về và Xem File
+                    </a>
+                {% else %}
+                    <span class="text-muted">Không có file đính kèm.</span>
+                {% endif %}
+            </div>
+
+            <div class="section-divider"></div>
+            <h5 class="fw-bold mb-3">Thao tác Văn thư</h5>
+
+            {% if document.pk %}
+                <a href="{% url 'document_out_assign_symbol' document.pk %}" class="btn btn-cap-so me-3">
+                    <i class="fas fa-barcode me-2"></i> Cấp Số
+                </a>
+            {% else %}
+                <span class="text-danger">Không thể cấp số: Văn bản thiếu ID.</span>
+            {% endif %}
+
+            <a href="{% url 'assign_symbol_out' %}" class="btn btn-tra-ve">
+                <i class="fas fa-undo me-2"></i> Trả về
+            </a>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

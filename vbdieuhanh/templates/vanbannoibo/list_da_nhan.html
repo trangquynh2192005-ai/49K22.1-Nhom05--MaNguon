@@ -1,0 +1,305 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* 1. CSS Giao diện chung */
+    /* Nền toàn trang giữ nguyên màu xanh nhạt (#b8def7) */
+
+    /* Tiêu đề trang chính */
+    .page-title {
+        font-family: 'Poppins', sans-serif;
+        color: #2169ac;
+        margin-bottom: 15px;
+        font-weight: 600;
+        font-size: 24px;
+        margin-top: 0;
+    }
+
+    /* Breadcrumb link color */
+    .breadcrumb a {
+        color: #2169ac;
+    }
+
+    /* Input và Select */
+    .form-control, .form-select {
+        padding: 8px 10px;
+        font-size: 14px;
+        height: 38px;
+        border-radius: 4px;
+        border: 1px solid #ced4da;
+    }
+    .input-group-sm .form-control, .input-group-sm .input-group-text {
+        height: 38px;
+        padding: 8px 10px;
+    }
+
+    /* 2. KHU VỰC TRA CỨU - Đồng nhất với giao diện Đã gửi */
+
+    .search-form-container {
+        /* Nền trắng như trong ảnh Đã gửi tab 'Tất cả' */
+        background-color: #ffffff;
+        padding: 20px;
+        border: 1px solid #dee2e6;
+        border-radius: 8px; /* Bo góc */
+        margin-bottom: 20px;
+    }
+
+    /* Tiêu đề TRA CỨU THÔNG TIN */
+    .search-title {
+        color: #2169ac; /* Màu XANH ĐẬM */
+        font-weight: 700;
+        font-size: 18px;
+        margin-bottom: 15px;
+        padding-bottom: 5px;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    /* Labels trong khối tra cứu */
+    .search-form-container .form-label {
+        font-weight: 600;
+        color: #2169ac;
+        margin-bottom: 6px;
+        font-size: 14px;
+    }
+
+    /* Nút Tìm (Tìm) */
+    .btn-tim-custom {
+        background-color: #2169ac;
+        border-color: #2169ac;
+        color: #fff;
+        padding: 8px 20px;
+        font-weight: 600;
+        min-width: 100px;
+        border-radius: 4px;
+    }
+    .btn-tim-custom:hover {
+        background-color: #1a5180;
+        border-color: #1a5180;
+    }
+
+    /* 3. KHU VỰC BẢNG (THÔNG TIN CHÍNH) - Đồng nhất với giao diện Đã gửi */
+
+    /* Tiêu đề THÔNG TIN CHÍNH */
+    .table-title-custom {
+        color: #2169ac !important;
+        font-weight: 700 !important;
+        font-size: 18px;
+        padding-bottom: 10px;
+        margin-bottom: 15px !important;
+        border-bottom: 2px solid #2169ac;
+    }
+
+    /* Chú thích cấp độ */
+    .level-legend {
+        margin-bottom: 15px;
+        padding: 0 0 10px 0;
+        border-bottom: 1px solid #dee2e6;
+        color: #495057;
+    }
+
+    /* Vùng chứa bảng - Nền TRẮNG, có border và bo góc */
+    .table-responsive {
+        background-color: #fff;
+        padding: 15px;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    /* Header bảng */
+    .table thead th {
+        background-color: #2169ac !important;
+        color: #fff !important;
+        text-align: center;
+        font-weight: 600;
+        border-color: #1a5180 !important;
+    }
+
+    /* Body bảng */
+    .table td {
+        vertical-align: middle;
+        text-align: center;
+        padding: 0.75rem;
+        font-size: 0.9rem;
+    }
+    .table td:nth-child(3) { /* Cột Trích yếu */
+        text-align: left;
+    }
+    .table-hover tbody tr:hover {
+        background-color: #f0f4f7;
+    }
+
+    /* Nút Thao tác */
+    .btn-primary.btn-sm {
+        background-color: #2169ac;
+        border-color: #2169ac;
+        color: #fff;
+        padding: 5px 8px !important;
+    }
+    .btn-primary.btn-sm:hover {
+        background-color: #1a5180;
+        border-color: #1a5180;
+    }
+
+    /* Nút trạng thái (Chưa xem/Đã xem) */
+    .badge-status-chua-xem {
+        background-color: #0d6efd; /* Màu xanh dương */
+        color: #fff;
+        font-size: 0.8rem;
+        padding: 5px 8px;
+        font-weight: 600;
+    }
+    .badge-status-da-xem {
+        background-color: #198754; /* Màu xanh lá cây */
+        color: #fff;
+        font-size: 0.8rem;
+        padding: 5px 8px;
+        font-weight: 600;
+    }
+</style>
+
+<div class="content-wrapper">
+
+    <h2 class="page-title">{{ page_title }}</h2>
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item"><a href="{% url 'role_redirect' %}">Trang chủ</a></li>
+        <li class="breadcrumb-item active">Văn bản nội bộ đã nhận</li>
+    </ol>
+
+    {# KHU VỰC TRA CỨU #}
+    <div class="search-form-container">
+        <h5 class="search-title">TRA CỨU THÔNG TIN</h5>
+
+        <form class="row g-3" method="GET" action="">
+
+            <div class="col-md-3">
+                <label for="search_so_hieu" class="form-label">Số ký hiệu</label>
+                <input type="text" class="form-control form-control-sm" id="search_so_hieu" name="so_hieu"
+                       placeholder="Nhập Số ký hiệu" value="{{ so_hieu|default:'' }}">
+            </div>
+
+            <div class="col-md-3">
+                <label for="search_trich_yeu" class="form-label">Trích yếu</label>
+                 <input type="text" class="form-control form-control-sm" id="search_trich_yeu" name="trich_yeu"
+                       placeholder="Nhập Trích yếu" value="{{ trich_yeu|default:'' }}">
+            </div>
+
+            <div class="col-md-3">
+                <label for="search_cap_do" class="form-label">Cấp độ</label>
+                <select class="form-select form-select-sm" id="search_cap_do" name="cap_do">
+                    <option value="">Tất cả</option>
+                    <option value="BT" {% if cap_do == 'BT' %}selected{% endif %}>Bình thường</option>
+                    <option value="KT" {% if cap_do == 'KT' %}selected{% endif %}>Khẩn</option>
+                    <option value="HT" {% if cap_do == 'HT' %}selected{% endif %}>Hỏa tốc</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                 <label for="search_trang_thai_xem" class="form-label">Trạng thái xem</label>
+                 <select class="form-select form-select-sm" id="search_trang_thai_xem" name="trang_thai_xem">
+                     <option value="">Tất cả</option>
+                     <option value="chua_xem" {% if trang_thai_xem == 'chua_xem' %}selected{% endif %}>Chưa xem</option>
+                     <option value="da_xem" {% if trang_thai_xem == 'da_xem' %}selected{% endif %}>Đã xem</option>
+                 </select>
+             </div>
+
+            <div class="col-md-3">
+                <label for="search_ngay_nhan_start" class="form-label">Ngày nhận (Từ ngày)</label>
+                <input type="date" class="form-control form-control-sm" id="search_ngay_nhan_start" name="ngay_nhan_start"
+                       value="{{ ngay_nhan_start|default:'' }}">
+            </div>
+            <div class="col-md-3">
+                <label for="search_ngay_nhan_end" class="form-label">Ngày nhận (Đến ngày)</label>
+                <input type="date" class="form-control form-control-sm" id="search_ngay_nhan_end" name="ngay_nhan_end"
+                       value="{{ ngay_nhan_end|default:'' }}">
+            </div>
+
+            <div class="col-12 mt-3 text-end">
+                <button type="submit" class="btn btn-tim-custom"><i class="fas fa-search"></i> Tìm</button>
+            </div>
+        </form>
+    </div>
+
+    <hr style="border-top: 1px solid #dee2e6; margin-top: 20px; margin-bottom: 20px;">
+
+    <div class="mb-4">
+        <h5 class="table-title-custom">THÔNG TIN CHÍNH</h5>
+
+        <div class="level-legend d-flex align-items-center justify-content-start flex-wrap" style="font-size: 0.9rem;">
+            <span class="me-3 fw-bold" style="color: #2169ac;">Cấp độ:</span>
+            <span class="me-3"><span class="text-success fw-bold">●</span> Bình thường (BT)</span>
+            <span class="me-3"><span class="text-warning fw-bold">●</span> Khẩn (K)</span>
+            <span class="me-3"><span class="text-danger fw-bold">●</span> Hỏa tốc (HT)</span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover table-sm">
+                <thead>
+                    <tr>
+                        <th style="width: 50px;">STT</th>
+                        <th style="width: 80px;">Cấp độ</th>
+                        <th>Trích yếu</th>
+                        <th style="width: 120px;">Số ký hiệu</th>
+                        <th style="width: 150px;">Người gửi</th>
+                        <th style="width: 120px;">Ngày nhận</th>
+                        <th style="width: 80px;">Trạng thái</th>
+                        <th style="width: 80px;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+{% for vb_xuly in documents_received %}
+{% with vb=vb_xuly.van_ban %}
+<tr>
+    <td>{{ forloop.counter }}</td>
+
+    <td class="text-center">
+        {% if vb.cap_do == 'HT' %}
+            <span class="text-danger fw-bold">★ Hóa tốc</span>
+        {% elif vb.cap_do == 'KT' %}
+            <span class="text-warning fw-bold">★ Khẩn</span>
+        {% elif vb.cap_do == 'BT' %}
+            <span class="text-success fw-bold">★ BT</span>
+        {% else %}
+            <span class="text-muted">N/A</span>
+        {% endif %}
+    </td>
+
+    <td>{{ vb.trich_yeu }}</td>
+    <td>{{ vb.so_hieu|default:"(Chưa có SH)" }}</td>
+    <td>{{ vb.nguoi_gui.get_full_name|default:vb.nguoi_gui.username }}</td>
+    <td>{{ vb_xuly.ngay_nhan|date:"d/m/Y H:i" }}</td>
+
+    <td>
+        {# Hiển thị Trạng thái xem #}
+        {% if vb_xuly.trang_thai_xu_ly == 'chua_xem' %}
+            <span class="badge badge-status-chua-xem">Chưa xem</span>
+        {% else %}
+            <span class="badge badge-status-da-xem">Đã xem</span>
+        {% endif %}
+    </td>
+
+    <td>
+        {# NÚT XEM CHI TIẾT #}
+        <a href="{% url 'vb_noi_bo_chi_tiet_nhan' document_id=vb.id %}" class="btn btn-primary btn-sm p-1" title="Xem chi tiết">
+            <i class="fas fa-eye"></i>
+        </a>
+    </td>
+</tr>
+{% endwith %}
+{% empty %}
+    {# 🎯 KHẮC PHỤC LỖI SYNTAX ERROR #}
+    <tr>
+        <td colspan="8" class="text-center">
+            Không có văn bản nội bộ nào được gửi đến bạn.
+        </td>
+    </tr>
+{% endfor %}
+</tbody>
+            </table>
+        </div>
+        <small class="text-muted mt-3 d-block">Tìm thấy {{ documents_received|length }} kết quả trên 1 trang.</small>
+    </div>
+</div>
+
+{% endblock %}

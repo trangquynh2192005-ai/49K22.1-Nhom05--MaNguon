@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+{% load widget_tweaks %}
+{% block title %}Cập nhật Văn bản đi{% endblock %}
+
+{% block content %}
+<style>
+    /* Đảm bảo các trường form-control được style đúng */
+    .form-control, .form-select {
+        border-radius: 6px !important; /* Bo góc 6px cho đồng bộ */
+        border: 1px solid #cceeff !important;
+        background-color: #ffffff !important; /* Đặt nền trắng rõ ràng để thấy rõ là editable */
+        padding: 8px 10px;
+        font-size: 14px;
+        transition: all 0.2s ease-in-out;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: #2169ac !important;
+        box-shadow: 0 0 0 2px rgba(33, 105, 172, 0.2);
+    }
+    /* Đảm bảo không có xung đột CSS làm ô nhập liệu bị mờ */
+    .form-control[disabled], .form-control[readonly] {
+        opacity: 0.8; /* Dù không đặt, vẫn thêm để kiểm soát */
+        background-color: #f7f7f7 !important;
+    }
+    .panel-header {
+        background-color: #2169ac !important;
+        color: white;
+        padding: 15px;
+    }
+    /* TĂNG ĐỘ ƯU TIÊN (MẠNH HƠN) CHO CÁC TRƯỜNG INPUT ĐỂ CHẮC CHẮN CHÚNG HIỆN RÕ */
+    input[type="text"], input[type="date"], textarea, select {
+        width: 100%;
+        display: block;
+        /* Áp dụng lại các style form-control cơ bản mà không dùng filter */
+        box-sizing: border-box;
+        border: 1px solid #cceeff;
+        border-radius: 6px;
+        padding: 8px 10px;
+        background-color: white;
+    }
+</style>
+
+<div class="container-fluid mt-3">
+    <div class="card shadow-sm">
+        <div class="card-header panel-header">
+            <!-- Đổi document.Summary thành document.Abstract để hiển thị Trích yếu chính xác -->
+            <h5 class="mb-0">← CẬP NHẬT VĂN BẢN ĐI: {{ document.Abstract|default:"[Không rõ trích yếu]" }}</h5>
+        </div>
+
+        <div class="card-body">
+            <!-- QUAN TRỌNG: Thêm enctype="multipart/form-data" để xử lý upload file -->
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <div class="card mb-4">
+                    <div class="card-header bg-light">
+                        <h6 class="mb-0" style="color: #2169ac;">THÔNG TIN CẦN CHỈNH SỬA</h6>
+                    </div>
+                    <div class="card-body">
+
+                        <div class="row">
+
+                            <!-- Hàng 1: Trích yếu (Abstract) - Đã sửa tên trường -->
+                            <div class="col-md-12 mb-3">
+                                <label for="{{ form.Abstract.id_for_label }}" class="form-label">Trích yếu</label>
+                                {{ form.Abstract|add_class:"form-control"|attr:"rows:3"|attr:"placeholder:Nhập trích yếu văn bản..." }}
+                                {% for error in form.Abstract.errors %}<span class="text-danger d-block">{{ error }}</span>{% endfor %}
+</div>
+
+                            <!-- Hàng 2: Số ký hiệu | Ngày ban hành | Loại văn bản -->
+
+
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.IssuedDate.id_for_label }}" class="form-label">Ngày ban hành</label>
+                                {{ form.IssuedDate|add_class:"form-control"|attr:"placeholder:dd/mm/yyyy" }}
+                                {% for error in form.IssuedDate.errors %}<span class="text-danger d-block">{{ error }}</span>{% endfor %}
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.DocumentType.id_for_label }}" class="form-label">Loại văn bản</label>
+                                {{ form.DocumentType|add_class:"form-select" }}
+                                {% for error in form.DocumentType.errors %}<span class="text-danger d-block">{{ error }}</span>{% endfor %}
+                            </div>
+
+                            <!-- Hàng 3: IncomingNumber (Số đến) | PageCount (Số trang) | Urgency (Độ khẩn) -->
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.IncomingNumber.id_for_label }}" class="form-label">Số đến</label>
+                                <!-- Đã sửa tên trường: IncomingNumber -->
+                                {{ form.IncomingNumber|add_class:"form-control" }}
+                                {% for error in form.IncomingNumber.errors %}<span class="text-danger d-block">{{ error }}</span>{% endfor %}
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.PageCount.id_for_label }}" class="form-label">Số trang</label>
+                                <!-- Đã sửa tên trường: PageCount -->
+                                {{ form.PageCount|add_class:"form-control" }}
+                                {% for error in form.PageCount.errors %}<span class="text-danger d-block">{{ error }}</span>{% endfor %}
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.Urgency.id_for_label }}" class="form-label">Độ khẩn</label>
+                                {{ form.Urgency|add_class:"form-select" }}
+{% for error in form.Urgency.errors %}<span class="text-danger d-block">{{ error }}</span>{% endfor %}
+                            </div>
+
+                            <!-- Hàng 4: ExpiredDate (Ngày hết hạn) | Receiver (Người nhận) | IssuePlace (Nơi ban hành) -->
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.ExpiredDate.id_for_label }}" class="form-label">Ngày hết hạn</label>
+                                <!-- Đã sửa tên trường: ExpiredDate -->
+                                {{ form.ExpiredDate|add_class:"form-control" }}
+                                {% for error in form.ExpiredDate.errors %}<span class="text-danger d-block">{{ error }}</span>{% endfor %}
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.Receiver.id_for_label }}" class="form-label">Người nhận</label>
+                                <!-- Đã sửa tên trường: Receiver -->
+                                {{ form.Receiver|add_class:"form-control"|attr:"placeholder:Tên người nhận (Agency/Cơ quan)" }}
+                                {% for error in form.Receiver.errors %}<span class="text-danger d-block">{{ error }}</span>{% endfor %}
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.IssuePlace.id_for_label }}" class="form-label">Nơi ban hành</label>
+                                <!-- Đã sửa tên trường: IssuePlace -->
+                                {{ form.IssuePlace|add_class:"form-control"|attr:"placeholder:Nơi ban hành/Lưu bản chính" }}
+                                {% for error in form.IssuePlace.errors %}<span class="text-danger d-block">{{ error }}</span>{% endfor %}
+                            </div>
+
+                            <!-- Hàng 5: Signer (Người ký duyệt) | Summary (Nội dung) -->
+
+                            <!-- Trường Người ký duyệt -->
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.Signer.id_for_label }}" class="form-label">Người ký duyệt</label>
+                                <!-- Signer là CharField nên dùng form-control -->
+                                {{ form.Signer|add_class:"form-control"|attr:"placeholder:Người ký duyệt" }}
+                                {% for error in form.Signer.errors %}<span class="text-danger d-block">{{ error }}</span>{% endfor %}
+                            </div>
+
+                            <!-- Trường Nội dung (Summary) - Đã sửa tên trường -->
+                            <div class="col-md-8 mb-3">
+                                <label for="{{ form.Summary.id_for_label }}" class="form-label">Nội dung chi tiết</label>
+{{ form.Summary|add_class:"form-control"|attr:"rows:3"|attr:"placeholder:Nhập nội dung chi tiết văn bản (tóm tắt, diễn giải thêm)..." }}
+                                {% for error in form.Summary.errors %}<span class="text-danger d-block">{{ error }}</span>{% endfor %}
+                            </div>
+
+                            <!-- Trường File đính kèm -->
+                            <div class="col-md-12 mb-3">
+                                <label for="{{ form.File.id_for_label }}" class="form-label">File đính kèm</label>
+
+                                                             {{ form.File }}
+                                {% for error in form.File.errors %}<span class="text-danger d-block">{{ error }}</span>{% endfor %}
+                            </div>
+
+
+                            {% if form.media %}
+                                {{ form.media }}
+                            {% endif %}
+
+                            {% if form.non_field_errors %}
+                                <div class="col-md-12">
+                                    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                                </div>
+                            {% endif %}
+
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="d-flex justify-content-end mt-4">
+                    <button type="submit" class="btn btn-success me-2">
+                        <i class="fas fa-save"></i> Lưu Cập nhật
+                    </button>
+                    <!-- Giả sử URL hủy là 'detail_document_out' với document.pk -->
+                    <a href="{% url 'detail_document_out' document.pk %}" class="btn btn-secondary">
+                        <i class="fas fa-undo"></i> Hủy
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="container mt-4" style="background-color: #b3e5fc; padding: 20px; border-radius: 10px;">
+  <h2>✏️ Chỉnh sửa Lưu tạm: {{ draft.Symbol|default_if_none:"(Chưa có ký hiệu)" }}</h2>
+
+  {% if messages %}
+      {% for message in messages %}
+          <div class="alert alert-{{ message.tags }}">
+              {{ message }}
+          </div>
+      {% endfor %}
+  {% endif %}
+
+  <!-- SỬ DỤNG FORM OBJECT CHO TẤT CẢ CÁC TRƯỜNG -->
+  <form method="POST" enctype="multipart/form-data" action="">
+      {% csrf_token %}
+
+      <!-- Loại văn bản và Số ký hiệu -->
+      <div class="row mb-3">
+         <div class="col-md-6">
+              <label>Loại văn bản:</label>
+              {{ form.DocumentType }}
+         </div>
+         <div class="col-md-6">
+              <label>Số ký hiệu:</label>
+              {{ form.Symbol }}
+         </div>
+      </div>
+
+      <!-- Ngày ban hành và Hạn trả lời -->
+      <div class="row mb-3">
+          <div class="col-md-6">
+              <label>Ngày ban hành:</label>
+              {{ form.IssuedDate }}
+          </div>
+          <div class="col-md-6">
+              <label>Hạn trả lời:</label>
+              {{ form.ReplyDate }}
+          </div>
+      </div>
+
+      <!-- Nơi ban hành và Người ký duyệt -->
+      <div class="row mb-3">
+          <div class="col-md-6">
+              <label>Nơi ban hành:</label>
+              <!-- SỬ DỤNG FORM.ISSUEPLACE -->
+              {{ form.IssuePlace }}
+          </div>
+          <div class="col-md-6">
+              <label>Người ký duyệt (Signer):</label>
+              <!-- SỬ DỤNG FORM.SIGNER (RẤT QUAN TRỌNG ĐỂ CÓ SELECT FIELD) -->
+              {{ form.Signer }}
+          </div>
+      </div>
+
+      <!-- Số trang và Số đến -->
+      <div class="row mb-3">
+          <div class="col-md-6">
+              <label>Số trang:</label>
+              <!-- SỬ DỤNG FORM.PAGECOUNT -->
+              {{ form.PageCount }}
+          </div>
+          <div class="col-md-6">
+              <label>Số đến:</label>
+              <!-- SỬ DỤNG FORM.INCOMINGNUMBER -->
+              {{ form.IncomingNumber }}
+          </div>
+      </div>
+
+      <!-- Nội dung -->
+      <div class="mb-3">
+          <label>Nội dung:</label>
+          <!-- SỬ DỤNG FORM.SUMMARY -->
+          {{ form.Summary }}
+      </div>
+
+      <!-- Trích yếu -->
+      <div class="mb-3">
+          <label>Trích yếu:</label>
+          <!-- SỬ DỤNG FORM.ABSTRACT -->
+          {{ form.Abstract }}
+      </div>
+
+      <!-- Độ khẩn và Category -->
+      <div class="row mb-3">
+          <div class="col-md-6">
+              <label>Độ khẩn:</label>
+              <!-- SỬ DỤNG FORM.URGENCY -->
+              {{ form.Urgency }}
+          </div>
+          <div class="col-md-6">
+              <label>Loại công văn (Category):</label>
+              <!-- SỬ DỤNG FORM.CATEGORY -->
+              {{ form.Category }}
+          </div>
+      </div>
+
+      <!-- File đính kèm -->
+      <div class="mb-3">
+          <label>File đính kèm:</label>
+          {% if draft.File %}
+              <p>File hiện tại: <a href="{{ draft.File.url }}" target="_blank">{{ draft.File.name }}</a></p>
+              <p>Chọn file khác để thay thế:</p>
+          {% endif %}
+          <!-- SỬ DỤNG FORM.FILE -->
+          {{ form.File }}
+      </div>
+
+      <!-- Nút hành động -->
+    <div class="d-flex justify-content-start mt-3">
+        <button type="submit" name="action" value="save_draft" class="btn btn-primary me-2">Cập nhật</button>
+        <button type="submit" name="action" value="publish" class="btn btn-success">Chuyển lãnh đạo duyệt</button>
+    </div>
+
+      <!-- Đảm bảo không có trường ẩn thừa nếu không cần thiết -->
+
+  </form>
+</div>
+{% endblock content %}

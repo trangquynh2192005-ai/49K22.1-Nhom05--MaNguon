@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% block title %}Thêm Văn bản đi{% endblock %}
+{% block content %}
+<style>
+    /* CSS CƠ BẢN VÀ FONT */
+    body {
+        font-family: 'Montserrat', sans-serif;
+        background-color: #b8def7;
+        margin: 0;
+        padding: 0;
+    }
+    .divider {
+        border-top: 3px solid #ffffff;
+        opacity: 1;
+        margin-top: 5px;
+        margin-bottom: 20px;
+    }
+    .content {
+        padding: 10px;
+        margin-bottom: 20px;
+    }
+    .page-title {
+        font-family: 'Poppins', sans-serif;
+        color: #2169ac;
+        margin-bottom: 25px;
+        font-weight: 600;
+        margin-top: 30px;
+    }
+    /* FORM STYLING (KHÔNG NỀN TRẮNG, KHÔNG ĐỔ BÓNG) */
+    form.document-form {
+        padding: 20px;
+        background: transparent; /* Hòa vào nền xanh của body */
+        box-shadow: none;
+    }
+
+    /* BỐ CỤC 4 CỘT */
+    form.document-form p {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 15px;
+    }
+
+    form.document-form label {
+        font-weight: 600;
+        color: #2169ac;
+        margin-bottom: 6px;
+        font-size: 14px;
+    }
+
+    /* Input/Select/Textarea Styling (Giữ nền trắng cho các ô input/select) */
+    input.form-control,
+    select.form-select,
+    textarea.form-control {
+        border: 1px solid #ccc !important;
+        box-shadow: none !important;
+        outline: none !important;
+        background-color: #fff !important; /* GIỮ NỀN TRẮNG CHO Ô NHẬP */
+        padding: 8px 10px;
+        font-size: 14px;
+        border-radius: 4px;
+    }
+    input.form-control:focus,
+    select.form-select:focus,
+    textarea.form-control:focus {
+        border-color: #2169ac !important;
+        box-shadow: 0 0 0 2px rgba(33, 105, 172, 0.2);
+    }
+
+    /* Button Styling */
+    form.document-form .btn {
+        background-color: #2169ac;
+        color: #fff;
+        padding: 8px 24px;
+        font-weight: 600;
+        border: none;
+        transition: background-color 0.2s ease;
+        border-radius: 4px !important;
+    }
+    form.document-form .btn:hover {
+        background-color: #164b7d;
+    }
+
+    /* Đảm bảo textarea chiếm toàn bộ chiều rộng (cho Trích yếu, Nội dung) */
+    textarea.form-control {
+        min-height: 100px;
+    }
+
+    /* Fix các input không phải form-control */
+    input[type="text"]:not(.form-control) {
+        border: 1px solid #ccc !important;
+        box-shadow: none !important;
+        outline: none !important;
+        background-color: #fff !important;
+        padding: 8px 10px;
+        font-size: 14px;
+        border-radius: 4px !important;
+    }
+    input[type="text"]:not(.form-control):focus {
+        border-color: #2169ac !important;
+        box-shadow: 0 0 0 2px rgba(33, 105, 172, 0.2);
+    }
+</style>
+
+<div class="content container-fluid">
+    <h3 class="page-title"><i class="fa-solid fa-arrow-left"></i> Thêm văn bản đi</h3>
+    <div class="divider"></div>
+
+    <form method="post" enctype="multipart/form-data" class="document-form mb-4" action="{% url 'create_document_out' %}">
+        {% csrf_token %}
+
+        <div class="row" style="width: 100%;">
+            {% for field in form %}
+                {% if field.name == 'Summary' or field.name == 'Content' %}
+                    <div class="col-12">
+                        <p>{{ field.label_tag }} {{ field }}</p>
+                    </div>
+                {% else %}
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <p>{{ field.label_tag }} {{ field }}</p>
+                    </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        <div class="d-flex justify-content-start mt-3" style="width: 100%;">
+            <button type="submit" name="action" value="publish" class="btn btn-primary me-2">Chuyển xử lý</button>
+            <button type="submit" name="action" value="draft" class="btn btn-secondary">Lưu bản nháp</button>
+        </div>
+    </form>
+
+    </div>
+
+{% endblock %}

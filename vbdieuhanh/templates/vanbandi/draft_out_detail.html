@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="container mt-4" style="background-color: #b3e5fc; padding: 20px; border-radius: 10px;">
+ <h2>✏️ Chỉnh sửa Bản nháp: {{ draft.Symbol|default_if_none:"(Chưa có ký hiệu)" }}</h2>
+
+
+
+
+
+
+
+
+ {% if messages %}
+     {% for message in messages %}
+         <div class="alert alert-{{ message.tags }}">
+             {{ message }}
+         </div>
+     {% endfor %}
+ {% endif %}
+
+
+
+
+
+
+
+
+ <form method="POST" enctype="multipart/form-data" action="">
+     {% csrf_token %}
+
+
+
+
+     <div class="row mb-3">
+         <div class="col-md-6">
+ <label>Danh mục:</label>
+ <select name="Category" class="form-select" required>
+     {% for code, name in category_choices %}
+         <option value="{{ code }}" {% if draft.Category == code %}selected{% endif %}>{{ name }}</option>
+     {% endfor %}
+ </select>
+</div>
+
+
+
+
+        <div class="col-md-6">
+ <label>Loại văn bản:</label>
+ <select name="DocumentType" class="form-select" required>
+     <option value="" disabled hidden {% if not draft.DocumentType_id %}selected{% endif %}>-- Chọn loại văn bản --</option>
+     {% for doc_type in document_types %}
+         <option value="{{ doc_type.pk }}" {% if draft.DocumentType_id == doc_type.pk %}selected{% endif %}>
+             {{ doc_type.DocumentTypeName }}
+         </option>
+     {% endfor %}
+ </select>
+</div>
+     </div>
+
+
+
+
+     <div class="row mb-3">
+         <div class="col-md-6">
+             <label>Số ký hiệu:</label>
+             <input type="text" name="Symbol" class="form-control" value="{{ draft.Symbol|default_if_none:'' }}" required>
+         </div>
+         <div class="col-md-6">
+             <label>Người ký duyệt:</label>
+             <input type="text" name="Signer" class="form-control" value="{{ draft.Signer|default_if_none:'' }}" required>
+         </div>
+     </div>
+
+
+
+
+
+
+
+
+     <div class="row mb-3">
+         <div class="col-md-6">
+             <label>Ngày ban hành:</label>
+             <input type="date" name="IssuedDate" class="form-control" value="{{ draft.IssuedDate|date:'Y-m-d'|default_if_none:'' }}" required>
+         </div>
+         <div class="col-md-6">
+             <label>Ngày hết hiệu lực:</label>
+             <input type="date" name="ExpiredDate" class="form-control" value="{{ draft.ExpiredDate|date:'Y-m-d'|default_if_none:'' }}">
+         </div>
+     </div>
+
+
+
+
+
+
+
+
+     <div class="row mb-3">
+         <div class="col-md-6">
+             <label>Nơi ban hành:</label>
+             <input type="text" name="IssuePlace" class="form-control" value="{{ draft.IssuePlace|default_if_none:'' }}" required>
+         </div>
+         <div class="col-md-6">
+             <label>Người nhận:</label>
+             <input type="text" name="Receiver" class="form-control" value="{{ draft.Receiver|default_if_none:'' }}" required>
+         </div>
+     </div>
+     <div class="row mb-3">
+         <div class="col-md-6">
+             <label>Số trang:</label>
+             <input type="number" name="PageCount" class="form-control" value="{{ draft.PageCount|default_if_none:'' }}" min="1">
+         </div>
+         <div class="col-md-6">
+             <label>Số đến:</label>
+             <input type="number" name="IncomingNumber" class="form-control" value="{{ draft.IncomingNumber|default_if_none:'' }}">
+         </div>
+     </div>
+
+
+
+
+     <div class="mb-3">
+         <label>Nội dung:</label>
+         <textarea name="Summary" class="form-control" rows="3" required>{{ draft.Summary|default_if_none:'' }}</textarea>
+     </div>
+
+
+
+
+
+
+
+
+     <div class="mb-3">
+         <label>Trích yếu:</label>
+         <input type="text" name="Abstract" class="form-control" value="{{ draft.Abstract|default_if_none:'' }}" required>
+     </div>
+
+
+
+
+
+
+
+
+     <div class="row mb-3">
+         <div class="col-md-6">
+             <label>Độ khẩn:</label>
+             <select name="Urgency" class="form-select" required>
+                 {% for code, name in urgency_choices %}
+                     <option value="{{ code }}" {% if draft.Urgency == code %}selected{% endif %}>{{ name }}</option>
+                 {% endfor %}
+             </select>
+         </div>
+     </div>
+
+
+
+
+
+
+
+
+     <div class="mb-3">
+         <label>File đính kèm:</label>
+         {% if draft.File %}
+             <p>File hiện tại: <a href="{{ draft.File.url }}" target="_blank">{{ draft.File.name }}</a></p>
+             <p>Chọn file khác để thay thế:</p>
+         {% endif %}
+         <input type="file" name="File" class="form-control">
+     </div>
+
+
+
+
+     <div class="d-flex justify-content-start mt-3">
+         <button type="submit" class="btn btn-primary me-2">Lưu Thay Đổi</button>
+
+
+
+
+
+
+
+
+         <button type="submit" name="action" value="publish" class="btn btn-success">Phát hành</button>
+     </div>
+
+
+
+
+ </form>
+</div>
+{% endblock content %}
+
+
+

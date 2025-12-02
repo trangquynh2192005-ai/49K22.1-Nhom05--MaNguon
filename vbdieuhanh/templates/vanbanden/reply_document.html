@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}Phản hồi Văn bản{% endblock %}
+{% block content %}
+
+<style>
+  /* Bạn có thể sao chép các style từ transfer_document.html hoặc detail_document_income.html vào đây */
+  .doc-wrapper { width: 80%; margin: 20px auto;  }
+  h3.title { text-align: center; color: #2169ac; margin-bottom: 15px; }
+  .card { border: 1px solid #ddd; background: #fff; margin-bottom: 15px; border-radius: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+  .card-header { background: #f5f5f5; padding: 8px 12px; font-weight: bold; border-bottom: 1px solid #ddd; }
+  .card-body { padding: 12px 15px; }
+  .divider { border-top: 5px solid #ffffff; opacity: 1; margin-top: 5px; margin-bottom: 20px; padding: 10px; }
+  .table-history { width: 100%; border-collapse: collapse; }
+  .table-history th, .table-history td { border: 1px solid #ddd; padding: 6px 8px; text-align: center; }
+  .table-history th { background-color: #2169ac; color: #fff; }
+  .btn-primary { background-color: #2169ac; border-color: #2169ac; }
+</style>
+
+<div class="doc-wrapper">
+  <h3 class="title">Phản hồi Công việc/Văn bản</h3>
+  <div class="divider"></div>
+
+  <div class="card">
+    <div class="card-header">Thông tin văn bản</div>
+    <div class="card-body">
+      <p><b>Số ký hiệu:</b> {{ document.Symbol }}</p>
+      <p><b>Trích yếu:</b> {{ document.Abstract }}</p>
+      <p><b>Lãnh đạo phê duyệt:</b> {{ document.Leader }}</p>
+      <p><b>Ngày ban hành:</b> {{ document.IssuedDate }}</p>
+    </div>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" class="card">
+    {% csrf_token %}
+    <div class="card-header">Tạo phản hồi mới</div>
+    <div class="card-body">
+      {% for error in form.non_field_errors %}
+          <div class="alert alert-danger">{{ error }}</div>
+      {% endfor %}
+
+      <div class="mb-3">
+        {{form.as_p}}
+      </div>
+
+    <div class="mb-3">
+      <label class="form-label">Chọn Người nhận phản hồi/xử lý:</label>
+      <select name="receiver" class="form-select">
+          <option value="">-- Chọn nhân viên --</option>
+          {% for emp in employees %}
+              <option value="{{ emp.pk }}">{{ emp.last_name }} {{ emp.first_name }} ({{ emp.department }})</option>
+          {% endfor %}
+      </select>
+    </div>
+
+      <div class="text-center mb-3">
+        <button type="submit" class="btn btn-primary">Gửi phản hồi</button>
+      </div>
+    </div>
+  </form>
+
+  <div class="card">
+    <div class="card-header">Lịch sử Phản hồi/Feedback</div>
+    <div class="card-body">
+      <table class="table table-history">
+        <thead>
+          <tr>
+            <th>Người gửi</th>
+            <th>Người nhận</th>
+            <th>Nội dung phản hồi</th>
+            <th>File đính kèm</th>
+            <th>Ngày gửi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in replies %}
+          <tr>
+            <td>{{ r.sender }}</td>
+            <td>{{ r.receiver }}</td>
+            <td style="text-align:left;">{{ r.content }}</td>
+            <td>
+              {% if r.File %}
+                <a href="{{ r.File.url }}" target="_blank">Xem</a>
+              {% else %}
+                Không
+              {% endif %}
+            </td>
+            <td>{{ r.reply_date|date:"d/m/Y H:i" }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="text-muted text-center">Chưa có phản hồi nào</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

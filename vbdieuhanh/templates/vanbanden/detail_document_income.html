@@ -1,0 +1,264 @@
+{% extends 'base.html' %}
+{% block title %}Chi tiết Văn bản đến{% endblock %}
+{% block content %}
+
+<style>
+  .doc-container { width: 80%; margin: 20px auto;  }
+  .divider {
+     border-top: 5px solid #ffffff;
+     opacity: 1;
+     margin-top: 5px;
+     margin-bottom: 20px;
+     padding: 10px;
+  }
+
+
+
+
+  .card {
+    border: 1px solid #ddd;
+    background: #fff;
+    margin-bottom: 15px;
+    border-radius: 4px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  }
+
+  .card-header {
+    background: #f5f5f5;
+    padding: 8px 12px;
+    font-weight: bold;
+    border-bottom: 1px solid #ddd;
+  }
+
+  .card-body {
+    padding: 12px 15px;
+  }
+
+
+
+  .action-buttons {
+    margin-top: 25px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 25px;
+  }
+
+  .action-buttons a {
+    background-color: #2169ac;
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: 0.2s;
+  }
+
+  .action-buttons a:hover {
+    background-color: #164b7d;
+  }
+
+  /* Thêm các quy tắc sau vào khối CSS */
+
+  /* Đảm bảo bảng căn chỉnh tốt */
+  .table-history {
+      table-layout: fixed; /* Rất quan trọng: Buộc trình duyệt tuân thủ độ rộng cột */
+      width: 100%;
+  }
+
+  /* Định nghĩa kích thước các cột */
+  .table-history th, .table-history td {
+      border: 1px solid #ddd;
+      padding: 6px 8px;
+      text-align: center; /* Đảm bảo căn giữa cho dữ liệu*/
+      vertical-align: top; /* Quan trọng cho cột nội dung dài */
+  }
+
+  .table-history th {
+    background-color: #2169ac;
+    color: #fff;
+  }
+
+  /* Quy định độ rộng cụ thể cho từng cột */
+  .table-history thead tr th:nth-child(1),
+  .table-history tbody tr td:nth-child(1) {
+      width: 10%; /* Người gửi */
+  }
+
+  .table-history thead tr th:nth-child(2),
+  .table-history tbody tr td:nth-child(2) {
+      width: 10%; /* Người nhận */
+  }
+
+  .table-history thead tr th:nth-child(3),
+  .table-history tbody tr td:nth-child(3) {
+      width: 8%; /* Trạng thái */
+  }
+
+  .table-history thead tr th:nth-child(4),
+  .table-history tbody tr td:nth-child(4) {
+      width: 8%; /* Vai trò */
+  }
+
+  .table-history thead tr th:nth-child(5),
+  .table-history tbody tr td:nth-child(5) {
+      width: 35%; /* Nội dung xử lý (Cột cần nhiều không gian nhất) */
+      word-wrap: break-word; /* Quan trọng: Ngắt từ dài để tránh tràn */
+      text-align: left; /* Căn trái cho nội dung dài dễ đọc hơn */
+  }
+
+  .table-history thead tr th:nth-child(6),
+  .table-history tbody tr td:nth-child(6) {
+      width: 9%; /* File bổ sung */
+  }
+
+  .table-history thead tr th:nth-child(7),
+  .table-history tbody tr td:nth-child(7) {
+      width: 15%; /* Ngày gửi */
+  }
+
+  /* Xử lý cho nội dung dài trong cell (nếu cần) */
+  .table-history td {
+      max-height: 100px; /* Chiều cao tối đa của cell (tùy chọn) */
+      overflow: auto; /* Thêm thanh cuộn nếu nội dung quá dài (tùy chọn) */
+  }
+</style>
+
+<div class="doc-container">
+    <h3 style="text-align: center; color: #2169ac;">Chi tiết Văn bản đến</h3>
+    <div class="divider mb-2"></div>
+  <table class="table table-bordered table-striped align-middle table-units">
+    <tbody>
+      <tr>
+        <th style="width: 15%;">Trích yếu</th>
+        <td colspan="5">{{ document.Abstract }}</td>
+      </tr>
+      <tr>
+        <th>Số ký hiệu</th>
+        <td>{{ document.Symbol }}</td>
+        <th>Lãnh đạo phê duyệt</th>
+        <td colspan="3">{{ document.Leader }}</td>
+      </tr>
+      <tr>
+        <th>Ngày ban hành</th>
+        <td>{{ document.IssuedDate|date:"d/m/Y" }}</td>
+        <th>Nơi ban hành</th>
+        <td>{{ document.IssuePlace }}</td>
+      <tr>
+        <th>Số đến</th>
+        <td>{{ document.IncomingNumber }}</td>
+        <th>Số trang</th>
+        <td>{{ document.PageCount }}</td>
+      </tr>
+      <tr>
+        <th>Loại văn bản</th>
+        <td>{{ document.DocumentType }}</td>
+        <th>Độ khẩn</th>
+        <td>{{ document.Urgency }}</td>
+      </tr>
+      <tr>
+        <th>File đính kèm</th>
+        <td colspan="5">
+          {% if document.File %}
+             <a href="{{ document.File.url }}" target="_blank">{{ document.File.name }}</a>
+          {% else %}
+            Không có
+          {% endif %}
+        </td>
+      </tr>
+      <tr>
+        <th style="width: 15%;">Nội dung</th>
+        <td colspan="5">{{ document.Summary }}</td>
+      </tr>
+      <tr>
+        <th>Hạn trả lời</th>
+        <td>{{ document.ReplyDate|date:"d/m/Y" }}</td>
+        <th>Người ký duyệt</th>
+        <td>{{ document.Signer }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+      <!-- Các thao tác -->
+  <div class="action-buttons">
+    <a href="{% url 'transfer_document_income' document.pk %}">Chuyển xử lý</a>
+    <a href="{% url 'reply_document_income' document.pk %}">Văn bản trả lời/xử lý</a>
+  </div>
+
+
+  <!-- LỊCH SỬ CHUYỂN -->
+  <div class="card">
+    <div class="card-header">Lịch sử chuyển xử lý / phản hồi</div>
+    <div class="card-body">
+      <table class="table table-history" >
+        <thead>
+          <tr>
+            <th>Người gửi</th>
+            <th>Người nhận</th>
+            <th>Trạng thái</th>
+            <th>Vai trò</th>
+            <th>Nội dung xử lý</th>
+            <th>File bổ sung</th>
+            <th>Ngày gửi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in transfers %}
+          <tr>
+            <td>{{ t.sender }}</td>
+            <td>{{ t.receiver }}</td>
+            <td>
+                  {% if t.status == 'Đang xử lý' %}
+                    <span class="status-clickable" data-id="{{ t.id }}" style="cursor:pointer; color:blue; text-decoration:underline;">
+                      {{ t.status }}
+                    </span>
+                  {% else %}
+                    <span style="color:green;">{{ t.status }}</span>
+                  {% endif %}
+            </td>
+            <td>{{ t.role }}</td>
+            <td>{{ t.note }}</td>
+            <td>
+                {% if t.File %}
+                   <a href="{{ t.File.url }}" target="_blank">Xem</a>
+                {% else %}
+                  Không có
+                {% endif %}
+            </td>
+            <td>{{ t.transfer_date|date:"d/m/Y H:i" }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" class="text-muted text-center">Chưa có dữ liệu chuyển xử lý</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('.status-clickable').forEach(function(el) {
+    el.addEventListener('click', function() {
+      const transferId = this.dataset.id;
+      fetch(`/transfer/update-status/${transferId}/`, {
+        method: 'POST',
+        headers: {'X-CSRFToken': '{{ csrf_token }}'},
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          this.textContent = data.new_status;
+          this.style.color = 'green';
+        } else {
+          alert(data.message);
+        }
+      });
+    });
+  });
+});
+</script>
+
+{% endblock %}

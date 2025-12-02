@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+{% block title %}Chi tiết Văn bản đến{% endblock %}
+{% block content %}
+
+<style>
+  /* Giữ nguyên phần CSS */
+  .doc-wrapper { width: 80%; margin: 20px auto;  }
+
+  h3.title {
+    text-align: center;
+    color: #2169ac;
+    margin-bottom: 15px;
+  }
+
+  .card {
+    border: 1px solid #ddd;
+    background: #fff;
+    margin-bottom: 15px;
+    border-radius: 4px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  }
+
+  .card-header {
+    background: #2169ac;
+    padding: 8px 12px;
+    font-weight: bold;
+    border-bottom: 1px solid #ddd;
+    color:#fff;
+  }
+
+  .card-body {
+    padding: 12px 15px;
+  }
+
+  .file-item {
+    margin: 5px 0;
+  }
+
+  .file-item a {
+    color: #007bff;
+    text-decoration: none;
+  }
+
+  .file-item a:hover {
+    text-decoration: underline;
+  }
+
+  .form-label {
+    font-weight: 600;
+  }
+
+  textarea {
+    width: 100%;
+    height: 100px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    padding: 8px;
+  }
+
+  .btn-primary {
+    background-color: #2169ac;
+    border-color: #2169ac;
+  }
+
+  .btn-outline-secondary {
+    border: 1px solid #ccc;
+    color: #333;
+  }
+
+  .btn-outline-secondary:hover {
+    background-color: #eee;
+  }
+
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .table th{
+    border: 1px solid #ddd;
+    padding: 6px 8px;
+    text-align: center;
+    background-color: #2169ac;
+    color: #fff;
+  }
+
+
+  .right-btns {
+    display: flex;
+    gap: 5px;
+  }
+
+  .divider {
+     border-top: 5px solid #ffffff;
+     opacity: 1;
+     margin-top: 5px;
+     margin-bottom: 20px;
+     padding: 10px;
+  }
+</style>
+
+<div class="doc-wrapper">
+  <h3 class="title">Chuyển xử lý văn bản</h3>
+  <div class="divider"></div>
+
+  <div class="card">
+    <div class="card-header">Thông tin văn bản</div>
+    <div class="card-body">
+      <p><b>Số ký hiệu:</b> {{ document.Symbol }}</p>
+      <p><b>Trích yếu:</b> {{ document.Abstract }}</p>
+      <p><b>Lãnh đạo phê duyệt:</b> {{ document.Leader|default:"Chưa có" }}</p>
+      <p><b>Độ khẩn:</b> {{ document.get_Urgency_display }}</p>
+      <p><b>Ngày ban hành:</b> {{ document.IssuedDate|date:"d/m/Y" }}</p>
+      <p><b>Hạn trả lời:</b> {{ document.ReplyDate|date:"d/m/Y" }}</p>
+    </div>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" class="card">
+    {% csrf_token %}
+    <div class="card-header">Nội dung xử lý</div>
+    <div class="card-body">
+      <div class="mb-3">
+        {# form.as_p sẽ bao gồm cả trường note và File #}
+        {{form.as_p}}
+      </div>
+
+      {# Loại bỏ khối hiển thị file t.File bị sai cú pháp và không cần thiết #}
+
+    </div>
+
+
+  <div class="card">
+    <div class="card-header">Đơn vị/ cá nhân nhận trực tiếp</div>
+    <div class="card-body">
+        <table class="table table-bordered table-striped align-middle ">
+          <thead>
+            <tr>
+              <th>Phòng ban</th>
+              <th>Tên nhân viên</th>
+              <th>Chức vụ</th>
+              <th>Xử lý chính</th>
+              <th>Phối hợp xử lý</th>
+              <th>Xem để biết</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for emp in employees %}
+            <tr>
+              {# employees giờ là UserProfile #}
+              <td>{{ emp.department|default:"(Chưa rõ)" }}</td>
+              <td style="text-align:left;">{{ emp.last_name }} {{ emp.first_name }}</td>
+              <td>{{ emp.get_role_display }}</td>
+              {# Gửi ID UserProfile (PK) #}
+              <td><input type="radio" name="main_handler" value="{{ emp.pk }}"></td>
+              <td><input type="checkbox" name="co_handler" value="{{ emp.pk }}"></td>
+              <td><input type="checkbox" name="view_only" value="{{ emp.pk }}"></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" class="text-muted text-center">Chưa có danh sách nhân viên</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+    </div>
+  </div>
+
+  <div class="text-center mb-3">
+    <button type="submit" class="btn btn-primary">Chuyển xử lý</button>
+    <button type="button" class="btn btn-primary btn-back" onclick="history.back()">
+            <i class="fas fa-arrow-left"></i> Quay lại
+    </button>
+
+  </div>
+
+  </form>
+{% endblock %}

@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Quản lý văn bản điều hành - Trường phòng{% endblock %}
+
+{% block extra_css %}
+    <style>
+        /* CSS DÀNH RIÊNG CHO TRANG TRƯỞNG PHÒNG */
+
+        /* Ghi đè Container của Bootstrap để nội dung mở rộng */
+
+
+        .vanthu-dashboard {
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px 0;
+            background-color: transparent;
+            text-align: center;
+        }
+
+        /* Tiêu đề */
+        .system-title, .company-name {
+            color: #2169ac;
+            font-weight: bold;
+        }
+        .system-title { font-size: 2.7em; margin-bottom: 5px; }
+        .company-name { font-size: 1.7em; margin-bottom: 25px; }
+
+        /* Thông báo chào mừng */
+        .welcome-message { font-size: 1.3em; color: #333; margin-bottom: 2px; }
+        .today-documents { font-size: 1.3em; font-weight: bold; color: #cc0000; margin-bottom: 20px; }
+        /* QUAN TRỌNG: Điều chỉnh màu sắc vai trò nếu cần (giữ màu đỏ như cũ) */
+        .welcome-message .role { font-weight: bold; color: #cc0000; }
+
+        /* --- KHU VỰC TÀI LIỆU (Mỗi dòng) --- */
+        .document-section {
+            background-color: #f0f8ff;
+            border: 1px solid #cce0ff;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            border-radius: 5px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            height: 100px; /* Chiều cao lớn hơn */
+            overflow: hidden;
+        }
+
+        /* 1. HEADER (Văn bản đến/đi/nội bộ) - Khối màu xanh nổi bật */
+        .section-header {
+            background-color: #2169ac;
+            padding: 10px 15px;
+            height: 100%;
+            min-width: 150px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #ffffff;
+            font-size: 1.0em;
+            text-align: center;
+            white-space: nowrap;
+            border-radius: 5px 0 0 5px;
+        }
+
+        .section-header span:last-child { margin-top: 2px; }
+
+        .section-header .text-icon {
+            font-size: 40px;
+            color: #ffc107;
+            line-height: 1;
+        }
+
+        /* 2. KHU VỰC MỤC CON */
+        .document-categories {
+            display: flex;
+            flex-grow: 1;
+            height: 100%;
+            flex-wrap: wrap;
+        }
+
+        /* MỤC CON */
+        .category-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            color: #333;
+            font-size: 1.0em;
+            width: 140px;
+            height: 100%;
+            border-left: 1px solid #cce0ff;
+            background-color: #fff;
+            position: relative;
+            flex-shrink: 0;
+            font-weight: bold;
+        }
+
+        .category-item:hover {
+            background-color: #e0f2ff;
+        }
+
+        .category-item .text-icon {
+            font-size: 28px;
+            line-height: 1;
+            margin-bottom: 5px;
+            color: #4169e1;
+        }
+
+        /* Badge số lượng */
+        .badge {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background-color: #2169ac;
+            color: white;
+            font-size: 0.75em;
+            padding: 2px 6px;
+            border-radius: 50%;
+            min-width: 8px;
+            text-align: center;
+            line-height: 1.2;
+            border: 1px solid white;
+            font-weight: normal;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<div class="vanthu-dashboard">
+    <h1 class="system-title">Quản lý văn bản điều hành</h1>
+    <h2 class="company-name">CÔNG TY CỔ PHẦN CẤP NƯỚC ĐÀ NẴNG DAWACO</h2>
+
+    <p class="welcome-message">Xin chào, bạn đang làm việc với chức vụ <span class="role">Trưởng Phòng</span></p>
+    <p class="today-documents">Văn bản nhận trong hôm nay:</p>
+
+    <div class="document-section incoming-docs">
+        <div class="section-header">
+            <span class="text-icon">📂</span>
+            <span>Văn bản đến</span>
+        </div>
+        <div class="document-categories">
+            <a href="#" class="category-item">
+                <span class="text-icon">📄</span>
+                <span>Chưa xử lý</span>
+                <span class="badge badge-info">{{ chua_xuly }}</span>
+            <a href="#" class="category-item">
+                <span class="text-icon">📄</span>
+                <span>Đang xử lý</span>
+                <span class="badge badge-info">{{ dang_xuly }}</span>
+            </a>
+            <a href="#" class="category-item">
+                <span class="text-icon">📄</span>
+                <span>Đến hạn</span>
+                <span class="badge badge-info">{{ den_han }}</span>
+            </a>
+            <a href="#" class="category-item">
+                <span class="text-icon">📄</span>
+                <span>Quá hạn</span>
+                <span class="badge badge-info">{{ qua_han }}</span>
+            <a href="#" class="category-item">
+                <span class="text-icon">📄</span>
+                <span>Chờ duyệt</span>
+                <span class="badge badge-info">{{ cho_duyet }}</span>
+            </a>
+        </div>
+    </div>
+
+<div class="document-section outgoing-docs">
+    <div class="section-header">
+        <span class="text-icon">📤</span>
+        <span>Văn bản đi</span>
+    </div>
+    <div class="document-categories">
+        <a href="#" class="category-item">
+            <span class="text-icon">📄</span>
+            <span>Chờ xử lý</span>
+            <span class="badge">{{ vb_di_cho_xuly|default:0 }}</span>
+        </a>
+        <a href="#" class="category-item">
+            <span class="text-icon">📄</span>
+            <span>Đã xử lý</span>
+            <span class="badge">{{ vb_di_da_xuly|default:0 }}</span>
+        </a>
+        <a href="#" class="category-item">
+            <span class="text-icon">📄</span>
+            <span>Đã duyệt</span>
+            <span class="badge">{{ vb_di_da_duyet|default:0 }}</span>
+        </a>
+        <a href="#" class="category-item">
+            <span class="text-icon">📄</span>
+            <span>Đã phát hành</span>
+            <span class="badge">{{ vb_di_da_phat_hanh|default:0 }}</span>
+        </a>
+    </div>
+</div>
+
+   <div class="document-section internal-docs">
+    <div class="section-header">
+        <span class="text-icon">📑</span>
+        <span>Văn bản nội bộ</span>
+    </div>
+    <div class="document-categories">
+        <a href="#" class="category-item">
+            <span class="text-icon">📄</span>
+            <span>Chưa xem</span>
+            {# Thay số cố định bằng biến đếm Văn bản Nội bộ "Chưa xem" #}
+            <span class="badge">{{ vbnb_chua_xem }}</span> </a>
+        <a href="#" class="category-item">
+            <span class="text-icon">📄</span>
+            <span>Chờ cấp số</span>
+            {# Thay số cố định bằng biến đếm Văn bản Nội bộ "Chờ cấp số" #}
+            <span class="badge">{{ vbnb_cho_cap_so }}</span> </a>
+        <a href="#" class="category-item">
+            <span class="text-icon">📄</span>
+            <span>Trả lại</span>
+            {# Thay số cố định bằng biến đếm Văn bản Nội bộ "Trả lại" #}
+            <span class="badge">{{ vbnb_tra_lai }}</span> </a>
+    </div>
+</div>
+</div>
+{% endblock %}

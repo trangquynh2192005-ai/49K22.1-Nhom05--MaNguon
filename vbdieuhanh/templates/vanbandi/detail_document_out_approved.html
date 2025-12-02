@@ -1,0 +1,267 @@
+{% extends 'base.html' %}
+{% block title %}Chi tiết văn bản đi{% endblock %}
+{% block content %}
+<style>
+/* ... (CSS CỦA BẠN - GIỮ NGUYÊN) ... */
+.doc-container { width: 80%; margin: 20px auto;  }
+.divider {
+  border-top: 5px solid #ffffff;
+  opacity: 1;
+  margin-top: 5px;
+  margin-bottom: 20px;
+  padding: 10px;
+}
+.card {
+ border: 1px solid #ddd;
+ background: #fff;
+ margin-bottom: 15px;
+ border-radius: 4px;
+ box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+}
+.card-header {
+ background: #f5f5f5;
+ padding: 8px 12px;
+ font-weight: bold;
+ border-bottom: 1px solid #ddd;
+}
+.card-body {
+ padding: 12px 15px;
+}
+.table-history {
+ width: 100%;
+ border-collapse: collapse;
+}
+.table-history th, .table-history td {
+ border: 1px solid #ddd;
+ padding: 6px 8px;
+ text-align: center;
+}
+.table-history th {
+ background-color: #2169ac;
+ color: #fff;
+}
+.action-buttons {
+ margin-top: 25px;
+ display: flex;
+ flex-wrap: wrap;
+ gap: 12px;
+ justify-content: center;
+}
+.action-buttons a {
+ background-color: #2169ac;
+ color: #fff;
+ padding: 10px 20px;
+ border-radius: 8px;
+ text-decoration: none;
+ transition: 0.2s;
+}
+.action-buttons a:hover {
+ background-color: #164b7d;
+}
+.btn-reply {
+    background-color: #007bff; /* Màu xanh dương chuẩn */
+}
+.btn-reply:hover {
+    background-color: #0056b3;
+}
+</style>
+
+
+
+
+
+
+
+
+<div class="doc-container">
+ <h3 style="text-align: center; color: #2169ac;">Chi tiết văn bản đi</h3>
+ <div class="divider mb-2"></div>
+<table class="table table-bordered table-striped align-middle table-units">
+ <tbody>
+   <tr>
+     <th style="width: 15%;">Trích yếu</th>
+     <td colspan="5">{{ document.Abstract }}</td>
+   </tr>
+   <tr>
+     <th>Số ký hiệu</th>
+     <td>{{ document.Symbol }}</td>
+     <th>Người nhận</th>
+     <td colspan="3">{{ document.Sender }}</td>
+   </tr>
+   <tr>
+     <th>Ngày ban hành</th>
+     <td>{{ document.IssuedDate|date:"d/m/Y" }}</td>
+     <th>Nơi ban hành</th>
+     <td>{{ document.Receiver_unit }}</td>
+   <tr>
+     <th>Số đến</th>
+     <td>{{ document.IncomingNumber }}</td>
+     <th>Số trang</th>
+     <td>{{ document.PageCount }}</td>
+   </tr>
+   <tr>
+     <th>Loại văn bản</th>
+     <td>{{ document.DocumentType }}</td>
+     <th>Độ khẩn</th>
+     <td>{{ document.Urgency }}</td>
+   </tr>
+   <tr>
+     <th>File đính kèm</th>
+     <td colspan="5">
+       {% if document.File %}
+          <a href="{{ document.File.url }}" target="_blank">{{ document.File.name }}</a>
+       {% else %}
+         Không có
+       {% endif %}
+     </td>
+   </tr>
+   <tr>
+     <th style="width: 15%;">Nội dung</th>
+     <td colspan="5">{{ document.Summary }}</td>
+   </tr>
+   <tr>
+     <th>Ngày hết hạn</th>
+     <td>{{ document.ExpiredDate|date:"d/m/Y" }}</td>
+     <th>Người ký duyệt</th>
+     <td>{{ document.Signer }}</td>
+   </tr>
+ </tbody>
+</table>
+
+
+
+
+
+
+
+
+<div class="card">
+ <div class="card-header">Lịch sử chuyển xử lý</div>
+ <div class="card-body">
+   <table class="table table-history" >
+     <thead>
+       <tr>
+         <th>Người gửi</th>
+         <th>Người nhận</th>
+         <th>Trạng thái</th>
+         <th>Vai trò</th>
+         <th>Nội dung xử lý</th>
+         <th>File bổ sung</th>
+         <th>Ngày gửi</th>
+       </tr>
+     </thead>
+     <tbody>
+       {% for t in transfers %}
+       <tr>
+         <td>{{ t.sender }}</td>
+         <td>{{ t.receiver }}</td>
+         <td>
+               {% if t.status == 'Đang xử lý' %}
+                 <span class="status-clickable" data-id="{{ t.id }}" style="cursor:pointer; color:blue; text-decoration:underline;">
+                   {{ t.status }}
+                 </span>
+               {% else %}
+                 <span style="color:green;">{{ t.status }}</span>
+               {% endif %}
+         </td>
+         <td>{{ t.role }}</td>
+         <td>{{ t.note }}</td>
+         <td>
+             {% if t.File %}
+                <a href="{{ t.File.url }}" target="_blank">{{ t.File.name }}</a>
+             {% else %}
+               Không có
+             {% endif %}
+         </td>
+         <td>{{ t.transfer_date|date:"d/m/Y H:i" }}</td>
+       </tr>
+       {% empty %}
+       <tr><td colspan="7" class="text-muted text-center">Chưa có dữ liệu chuyển xử lý</td></tr>
+       {% endfor %}
+     </tbody>
+   </table>
+ </div>
+</div>
+</div>
+
+
+
+
+
+
+
+
+<hr class="mt-4">
+
+<div class="d-flex justify-content-center gap-3 mt-3">
+
+ {% if is_authorized_to_reply %}
+    <a href="{% url 'reply_document_out' pk=document.pk %}" class="btn btn-primary action-button btn-reply">
+        <i class="fas fa-reply me-2"></i> Văn bản trả lời/xử lý
+    </a>
+{% endif %}
+{% if is_authorized_to_update %}
+        <a href="{% url 'update_document_out' document.pk %}" class="btn btn-primary action-button">
+            <i class="fas fa-edit"></i> Cập nhật
+        </a>
+    {% endif %}
+
+    <a href="{% url 'transfer_document_out' document.pk %}" class="btn btn-primary action-button">
+        🔁 Chuyển xử lý
+    </a>
+
+    <a href="{% url 'process_out_saved' %}"
+              class="btn btn-secondary action-button">
+               <i class="fas fa-undo me-2"></i> Trở về
+       </a>
+
+</div>
+
+
+
+
+
+
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+document.querySelectorAll('.status-clickable').forEach(function(el) {
+ el.addEventListener('click', function() {
+   const transferId = this.dataset.id;
+   // Cần thêm CSRF Token vào headers
+   const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+   fetch(`/transfer/update-status/${transferId}/`, {
+     method: 'POST',
+     headers: {
+         'X-CSRFToken': '{{ csrf_token }}', // Sử dụng biến template
+         'Content-Type': 'application/json' // Thêm Content-Type
+     },
+     // Nếu bạn cần gửi dữ liệu, hãy thêm body: JSON.stringify({...})
+   })
+   .then(response => response.json())
+   .then(data => {
+     if (data.success) {
+       this.textContent = data.new_status;
+       this.style.color = 'green';
+       // Làm mới trang nếu cần để cập nhật trạng thái
+       // window.location.reload();
+     } else {
+       alert(data.message);
+     }
+   })
+   .catch(error => console.error('Lỗi khi cập nhật trạng thái:', error));
+ });
+});
+});
+</script>
+
+
+
+
+
+
+
+
+{% endblock %}

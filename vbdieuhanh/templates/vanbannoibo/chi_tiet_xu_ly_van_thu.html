@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+{% load widget_tweaks %}
+
+{% block content %}
+<style>
+    /* 1. CSS Giao diện chung (Giữ nguyên) */
+
+
+    /* Tiêu đề trang chính */
+    .page-title {
+        font-family: 'Poppins', sans-serif;
+        color: #2169ac;
+        margin-bottom: 15px;
+        font-weight: 600;
+        font-size: 24px;
+        margin-top: 0;
+    }
+
+    /* Breadcrumb link color */
+    .breadcrumb a {
+        color: #2169ac;
+    }
+
+    /* 2. Style khối chính */
+    .card.shadow.mb-4 {
+        border: none;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1) !important;
+        background-color: #fff; /* Nền trắng cho toàn bộ khối */
+    }
+
+    /* Tiêu đề khối (card-header) - Thay thế màu */
+    .card-header {
+        background-color: #2169ac !important; /* Màu xanh đậm mới */
+        color: #ffffff !important;
+        padding: 15px 20px;
+        border-top-left-radius: 8px !important;
+        border-top-right-radius: 8px !important;
+        border-bottom: none;
+    }
+
+    .card-header h5 {
+        font-weight: 700;
+        font-size: 18px;
+        margin: 0;
+    }
+
+    /* Nội dung khối (card-body) */
+    .card-body {
+        padding: 20px;
+    }
+
+    /* Style cho các nhãn (labels) và văn bản */
+    .card-body p {
+        margin-bottom: 8px;
+        font-size: 14px;
+    }
+    .card-body strong {
+        color: #2169ac; /* Nhãn thông tin màu xanh */
+        display: inline-block;
+        width: 150px; /* Cố định chiều rộng nhãn để căn chỉnh */
+        font-weight: 600;
+    }
+
+    /* Tiêu đề phụ (Văn bản đính kèm, Thao tác) */
+    .font-weight-bold.text-gray-700.mb-3 {
+        color: #2169ac !important;
+        font-weight: 700 !important;
+        font-size: 16px;
+        margin-top: 15px;
+    }
+
+    /* Nút Thao tác */
+    .btn-success.btn-lg {
+        background-color: #28a745;
+        border-color: #28a745;
+        font-weight: 600;
+    }
+    .btn-success.btn-lg:hover {
+        background-color: #1e7e34;
+        border-color: #1e7e34;
+    }
+    .btn-warning.btn-lg {
+        background-color: #ffc107;
+        border-color: #ffc107;
+        color: #212529;
+        font-weight: 600;
+    }
+    .btn-warning.btn-lg:hover {
+        background-color: #e0a800;
+        border-color: #e0a800;
+    }
+
+    /* Nút Tải về và Xem File */
+    .btn-outline-primary {
+        color: #2169ac;
+        border-color: #2169ac;
+    }
+    .btn-outline-primary:hover {
+        color: #fff;
+        background-color: #2169ac;
+        border-color: #2169ac;
+    }
+</style>
+
+<div class="content-wrapper">
+
+    <h2 class="page-title">CHI TIẾT VĂN BẢN NỘI BỘ</h2>
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item"><a href="{% url 'role_redirect' %}">Trang chủ</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'vb_noi_bo_cap_so' %}">Cấp số văn bản nội bộ</a></li>
+        <li class="breadcrumb-item active">Chi tiết xử lý</li>
+    </ol>
+
+    {# KHỐI HIỂN THỊ MESSAGES #}
+    {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card shadow mb-4">
+        <div class="card-header">
+            <h5 class="m-0 font-weight-bold">Thông tin chính Văn bản: {{ document.trich_yeu }}</h5>
+        </div>
+        <div class="card-body">
+
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <p><strong>Trích yếu:</strong> {{ document.trich_yeu }}</p>
+                    <p><strong>Số ký hiệu:</strong> <span class="text-danger">{{ document.so_hieu|default_if_none:"(Chưa cấp số)" }}</span></p>
+                    <p><strong>Phòng ban ban hành:</strong> {{ document.phong_ban_ban_hanh }}</p>
+                    <p><strong>Nơi lưu bản chính:</strong> {{ document.noi_luu_ban_chinh }}</p>
+                    <p><strong>Người ký văn bản:</strong> {{ document.nguoi_ky_van_ban }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Lĩnh vực văn bản:</strong> {{ document.linh_vuc.ten_linh_vuc|default_if_none:"N/A" }}</p>
+                    <p><strong>Loại văn bản:</strong> {{ document.loai_van_ban.ten_loai|default_if_none:"N/A" }}</p>
+                    <p><strong>Cấp độ:</strong> {{ document.get_cap_do_display }}</p>
+                    <p><strong>Người gửi:</strong> {{ document.nguoi_gui.get_full_name|default:document.nguoi_gui.username }}</p>
+                    <p><strong>Ngày gửi:</strong> {{ document.ngay_gui|date:"d/m/Y H:i" }}</p>
+                </div>
+            </div>
+
+            <hr>
+
+            <h6 class="font-weight-bold text-gray-700 mb-3">Văn bản đính kèm</h6>
+            {% if document.file_dinh_kem %}
+            <p>
+                <a href="{{ document.file_dinh_kem.url }}" target="_blank" class="btn btn-sm btn-outline-primary me-2">
+                    <i class="fas fa-file-alt"></i> Tải về và Xem File
+                </a>
+            </p>
+            {% else %}
+            <p class="text-muted">Không có file đính kèm.</p>
+            {% endif %}
+
+            <hr>
+
+            <h6 class="font-weight-bold text-gray-700 mb-3">Thao tác Văn thư</h6>
+            <div class="btn-group" role="group">
+
+                <a href="{% url 'vb_noi_bo_cap_so' document_id=document.pk %}" class="btn btn-success btn-lg">
+                    <i class="fas fa-barcode"></i> Cấp số
+                </a>
+
+                <form method="POST" action="{% url 'vb_noi_bo_tra_ve' document_id=document.pk %}" class="d-inline ms-2">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-warning btn-lg"
+                            onclick="return confirm('Bạn có chắc chắn muốn TRẢ VỀ văn bản này không? Văn bản sẽ chuyển về mục Trả lại của người gửi.');">
+                        <i class="fas fa-undo"></i> Trả về
+                    </button>
+                </form>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

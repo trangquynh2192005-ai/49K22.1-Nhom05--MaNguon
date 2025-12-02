@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% block title %}Chi tiết Văn bản đến - Duyệt{% endblock %}
+{% block content %}
+
+<style>
+  .doc-container { width: 80%; margin: 20px auto;  }
+  .divider {
+     border-top: 5px solid #ffffff;
+     opacity: 1;
+     margin-top: 5px;
+     margin-bottom: 20px;
+     padding: 10px;
+  }
+
+
+
+
+  .card {
+    border: 1px solid #ddd;
+    background: #fff;
+    margin-bottom: 15px;
+    border-radius: 4px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  }
+
+  .card-header {
+    background: #f5f5f5;
+    padding: 8px 12px;
+    font-weight: bold;
+    border-bottom: 1px solid #ddd;
+  }
+
+  .card-body {
+    padding: 12px 15px;
+  }
+
+  .table-history {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .table-history th, .table-history td {
+    border: 1px solid #ddd;
+    padding: 6px 8px;
+    text-align: center;
+  }
+
+  .table-history th {
+    background-color: #2169ac;
+    color: #fff;
+  }
+
+.action-buttons {
+    display: flex;
+    gap: 20px; /* Khoảng cách giữa các nút */
+    margin-top: 20px;
+}
+
+.action-buttons {
+    display: flex;
+    justify-content: center; /* Căn giữa các nút */
+    gap: 20px; /* Khoảng cách giữa các nút */
+    margin-top: 20px;
+}
+
+.btn-action {
+    background-color: #2f6fb0;
+    color: white;
+    padding: 10px 25px;
+    border: none;
+    border-radius: 10px;
+    font-size: 18px;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.btn-action i {
+    margin-right: 6px;
+}
+
+.btn-action:hover {
+    opacity: 0.85;
+}
+
+</style>
+{% if document %}
+<div class="doc-container">
+    <h3 style="text-align: center; color: #2169ac;">THÔNG TIN VĂN BẢN ĐẾN</h3>
+    <div class="divider mb-2"></div>
+  <table class="table table-bordered table-striped align-middle table-units">
+    <tbody>
+      <tr>
+        <th style="width: 15%;">Trích yếu</th>
+        <td colspan="5">{{ document.Abstract }}</td>
+      </tr>
+      <tr>
+        <th>Số ký hiệu</th>
+        <td>{{ document.Symbol }}</td>
+        <th>Lãnh đạo phê duyệt</th>
+        <td colspan="3">{{ document.Leader }}</td>
+      </tr>
+      <tr>
+        <th>Ngày ban hành</th>
+        <td>{{ document.IssuedDate|date:"d/m/Y" }}</td>
+        <th>Nơi ban hành</th>
+        <td>{{ document.IssuePlace }}</td>
+      <tr>
+        <th>Số đến</th>
+        <td>{{ document.IncomingNumber }}</td>
+        <th>Số trang</th>
+        <td>{{ document.PageCount }}</td>
+      </tr>
+      <tr>
+        <th>Loại văn bản</th>
+        <td>{{ document.DocumentType }}</td>
+        <th>Độ khẩn</th>
+        <td>{{ document.Urgency }}</td>
+      </tr>
+      <tr>
+        <th>File đính kèm</th>
+        <td colspan="5">
+          {% if document.File %}
+             <a href="{{ document.File.url }}" target="_blank">{{ document.File.name }}</a>
+          {% else %}
+            Không có
+          {% endif %}
+        </td>
+      </tr>
+      <tr>
+        <th style="width: 15%;">Nội dung</th>
+        <td colspan="5">{{ document.Summary }}</td>
+      </tr>
+      <tr>
+        <th>Hạn trả lời</th>
+        <td>{{ document.ReplyDate|date:"d/m/Y" }}</td>
+        <th>Người ký duyệt</th>
+        <td>{{ document.Signer }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Các thao tác -->
+    <form method="POST" class="action-buttons">
+        {% csrf_token %}
+
+        <button type="submit" name="action" value="approve" class="btn btn-action btn-approve">
+            <i class="fas fa-check"></i> Duyệt và chuyển xử lý
+        </button>
+
+        <button type="submit" name="action" value="reject" class="btn btn-action btn-reject">
+            <i class="fas fa-reply"></i> Trả lại văn thư
+        </button>
+
+        <button type="button" class="btn btn-action btn-back" onclick="history.back()">
+            <i class="fas fa-arrow-left"></i> Quay lại
+        </button>
+        <button type="submit" name="action" value="finish" class="btn btn-action btn-approve">
+            <i class="fas fa-check-circle"></i> Duyệt hoàn thành
+        </button>
+    </form>
+</div>
+
+{% else %}
+    <p class="text-center text-muted">Không tìm thấy văn bản hoặc văn bản không hợp lệ để duyệt.</p>
+{% endif %}
+
+{% endblock %}

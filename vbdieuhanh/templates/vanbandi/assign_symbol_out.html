@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+{% load static %}
+{% load widget_tweaks %}
+
+{% block content %}
+<style>
+    /* ... (CSS giữ nguyên) ... */
+
+    /* 1. CSS Giao diện chung từ mẫu của bạn */
+    body, .content-wrapper {
+        background-color: #b8def7 !important; /* Nền xanh nhạt */
+        padding-top: 20px;
+    }
+
+    /* Tiêu đề trang chính */
+    .page-title {
+        font-family: 'Poppins', sans-serif;
+        color: #2169ac; /* Màu xanh đậm */
+        margin-bottom: 15px;
+        font-weight: 600;
+        font-size: 24px;
+        margin-top: 0;
+    }
+
+    /* Breadcrumb link color */
+    .breadcrumb a {
+        color: #2169ac;
+    }
+
+    /* Input và Select */
+    .form-control, .form-select {
+        padding: 8px 10px;
+        font-size: 14px;
+        border-radius: 4px;
+        border: 1px solid #ced4da;
+    }
+
+    /* 2. Style khối chính (Card) - Thay thế cho .content-area-card */
+    .card-list-wrapper {
+        border: none;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1) !important;
+        background-color: #fff; /* Nền trắng */
+        padding: 20px;
+    }
+
+    /* 3. Style Tabs */
+    /* Màu xanh chính (Primary Dark Blue) cho Tab Active */
+    .custom-tab-container .nav-link.active {
+        background-color: #2169ac !important; /* MÀU MỚI: #2169ac */
+        color: white !important;
+        border-color: #2169ac !important;
+    }
+    .custom-tab-container .nav-link {
+        background-color: #eee;
+        color: #000;
+        border: 1px solid #ccc;
+        border-bottom: none;
+        margin-right: 5px;
+        font-weight: bold;
+        padding: 8px 15px;
+        border-radius: 4px 4px 0 0;
+    }
+    .custom-tab-container {
+        margin-bottom: 0;
+        padding-left: 0;
+        border-bottom: 1px solid #ced4da; /* Thêm đường kẻ dưới tab bar */
+    }
+
+    /* 4. Header Bảng */
+    .table-custom-header thead {
+        background-color: #2169ac; /* MÀU MỚI: #2169ac */
+        color: white;
+    }
+    .table-custom-header th {
+        text-transform: uppercase;
+        font-weight: 700;
+        font-size: 0.85rem;
+    }
+
+    /* 5. Tiêu đề "THÔNG TIN CHÍNH" */
+    .info-title {
+        color: #2169ac !important; /* MÀU MỚI: #2169ac */
+        font-weight: 700 !important;
+        font-size: 1.25rem; /* Tăng cỡ chữ để nổi bật */
+    }
+
+    /* 6. Nút Tìm */
+    .btn-tim {
+        background-color: #3498db !important; /* Giữ màu xanh sáng cho nút Tìm */
+        border-color: #3498db !important;
+    }
+
+    /* 7. Điều chỉnh ô Ngày gửi (Date Picker) */
+    .date-range-group {
+        display: flex;
+        align-items: center;
+        width: 100%;
+    }
+    .date-range-group input {
+        border: 1px solid #ced4da;
+        padding: 8px 10px;
+        height: 38px; /* Chiều cao đồng nhất */
+    }
+    /* Loại bỏ viền giữa 2 input */
+    .date-range-group input:first-child {
+        border-right: none;
+        border-radius: 4px 0 0 4px;
+    }
+    .date-range-group input:nth-child(2) {
+        border-radius: 0 4px 4px 0;
+        margin-left: -1px;
+    }
+    .date-range-group .input-icon {
+        padding: 8px 10px;
+        background-color: white;
+        border: 1px solid #ced4da;
+        border-left: none;
+        border-radius: 0 4px 4px 0;
+        cursor: pointer;
+        height: 38px;
+        margin-left: -1px;
+    }
+</style>
+
+<div class="content-wrapper">
+
+<h2 class="page-title">VĂN BẢN ĐI CHỜ CẤP SỐ</h2>
+<ol class="breadcrumb mb-4">
+    <li class="breadcrumb-item"><a href="{% url 'role_redirect' %}">Trang chủ</a></li>
+    <li class="breadcrumb-item"><a href="#">Văn bản đi</a></li>
+    <li class="breadcrumb-item active">Cấp số văn bản đi</li>
+</ol>
+
+<div class="card-list-wrapper">
+
+    <ul class="nav nav-tabs custom-tab-container" id="myTab" role="tablist">
+        <li class="nav-item" role="presentation">
+            <a class="nav-link active" id="cho-cap-so-tab" href="{% url 'assign_symbol_out' %}" role="tab" aria-controls="cho-cap-so" aria-selected="true">
+                <i class="fas fa-hourglass-start me-2"></i> VBĐ chờ cấp số
+            </a>
+        </li>
+        <li class="nav-item" role="presentation">
+            <a class="nav-link"
+               id="da-cap-so-tab"
+               href="{% url 'document_out_published_list' %}"
+               role="tab"
+               aria-controls="da-cap-so"
+               aria-selected="false">
+                <i class="fas fa-check-circle me-2"></i> VBĐ đã được cấp số
+            </a>
+        </li>
+    </ul>
+
+    <div class="tab-content pt-4" id="myTabContent">
+        <div class="tab-pane fade show active" id="cho-cap-so" role="tabpanel" aria-labelledby="cho-cap-so-tab">
+
+            <form method="get" class="mb-4">
+                <div class="row g-3 align-items-center">
+                    <div class="col-md-3"><label for="search_so_ky_hieu" class="form-label">Số ký hiệu</label></div>
+                    <div class="col-md-2"><label for="filter_cap_do" class="form-label">Cấp độ</label></div>
+                    <div class="col-md-4"><label for="date_range" class="form-label">Ngày gửi</label></div>
+                    <div class="col-md-1"></div>
+
+                    <div class="col-md-3">
+                        <input type="text" class="form-control" name="so_ky_hieu" placeholder="Nhập Số Ký hiệu" value="{{ symbol_filter|default:'' }}">
+                    </div>
+
+                    <div class="col-md-2">
+                        <select class="form-select" name="cap_do">
+                            <option value="all" {% if not urgency_filter or urgency_filter == 'all' %}selected{% endif %}>Tất cả</option>
+                            <option value="BT" {% if urgency_filter == 'BT' %}selected{% endif %}>Bình thường</option>
+                            <option value="K" {% if urgency_filter == 'K' %}selected{% endif %}>Khẩn</option>
+                            <option value="HT" {% if urgency_filter == 'HT' %}selected{% endif %}>Hỏa tốc</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="date-range-group">
+                            <input type="text" class="form-control" name="start_date" placeholder="nn/mm/yyyy"
+                                   onfocus="(this.type='date')" onblur="if(!this.value) this.type='text'"
+                                   style="width: 45%;" value="{{ start_date_str|default:'' }}">
+
+                            <span style="padding: 0 5px; color: #888;">-</span>
+
+                            <input type="text" class="form-control" name="end_date" placeholder="nn/mm/yyyy"
+                                   onfocus="(this.type='date')" onblur="if(!this.value) this.type='text'"
+                                   style="width: 45%; border-right: none; border-radius: 0 0 0 0;" value="{{ end_date_str|default:'' }}">
+
+                            <span class="input-icon" onclick="document.querySelector('input[name=end_date]').focus();">
+                                <i class="fas fa-calendar-alt"></i>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-1">
+                        <button type="submit" class="btn btn-tim w-100"><i class="fas fa-search"></i> Tìm</button>
+                    </div>
+                </div>
+            </form>
+
+            <h5 class="mt-4 info-title">THÔNG TIN CHÍNH</h5>
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped align-middle table-custom-header">
+                    <thead>
+                        <tr>
+                            <th style="width: 5%;">STT</th>
+                            <th style="width: 10%;">Cấp độ</th>
+                            <th>Trích yếu</th>
+                            <th style="width: 15%;">Số ký hiệu</th>
+                            <th style="width: 15%;">Người gửi</th>
+                            <th style="width: 15%;">Ngày gửi</th>
+                            <th style="width: 10%;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for doc in documents_to_assign %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>
+                                {% if doc.Urgency == 'HT' %}
+                                    <span class="badge" style="background-color: #dc3545;">★ HT</span>
+                                {% elif doc.Urgency == 'K' %}
+                                    <span class="badge" style="background-color: #ffc107;">★ K</span>
+                                {% else %}
+                                    <span class="badge" style="background-color: #28a745;">★ BT</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ doc.Abstract }}</td>
+                            <td>{{ doc.Symbol|default:"Chưa có" }}</td>
+                            <td>{{ doc.sender.full_name|default:"[Người gửi]" }}</td>
+                            <td>{{ doc.DateSent|date:"d/m/Y H:i" }}</td>
+                            <td class="text-center">
+                                <a href="{% url 'detail_assign_symbol' doc.DocumentOutID %}" class="btn btn-sm btn-info">
+                                    <i class="fas fa-edit"></i> Chi tiết
+                                </a>
+                            </td>
+                        </tr>
+
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted">Không có văn bản đi nào đang chờ cấp số.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-3" style="font-size: 0.85rem;">
+                <span>Tìm thấy **{{ documents_to_assign|length }}** kết quả trên 1 trang.</span>
+                <span class="ms-4 text-muted">
+                    Cấp độ: <span style="color: #28a745;">◆ Bình thường</span> <span style="color: #ffc107;">◆ Khẩn</span> <span style="color: #dc3545;">◆ Hỏa tốc</span>
+                </span>
+            </div>
+
+            <p class="text-muted mt-2" style="font-size: 0.85rem;">Ghi chú: Văn bản đã ký/số</p>
+
+        </div>
+
+        </div>
+
+</div> </div>
+
+
+{% endblock %}

@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% load static %}
+{% load widget_tweaks %}
+
+{% block content %}
+<style>
+    /* 1. CSS Giao diện chung */
+
+
+    /* Tiêu đề trang chính */
+    .page-title {
+        font-family: 'Poppins', sans-serif;
+        color: #2169ac;
+        margin-bottom: 15px;
+        font-weight: 600;
+        font-size: 24px;
+        margin-top: 0;
+    }
+
+    /* Breadcrumb link color */
+    .breadcrumb a {
+        color: #2169ac;
+    }
+
+    /* Labels */
+    .form-label {
+        font-weight: 600;
+        color: #2169ac; /* Labels màu xanh */
+        margin-bottom: 6px;
+        font-size: 14px;
+    }
+
+    /* Input và Select */
+    .form-control, .form-select {
+        padding: 8px 10px;
+        font-size: 14px;
+        border-radius: 4px;
+        border: 1px solid #ced4da;
+    }
+
+    /* 2. Style khối chính */
+    .card.shadow.mb-4 {
+        border: none;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1) !important;
+        background-color: #fff; /* Nền trắng cho toàn bộ khối */
+    }
+
+    /* Tiêu đề khối (card-header) - Thay đổi màu sang #2169ac */
+    .card-header {
+        background-color: #2169ac !important; /* Màu xanh đậm mới */
+        color: #ffffff !important;
+        padding: 15px 20px;
+        border-top-left-radius: 8px !important;
+        border-top-right-radius: 8px !important;
+        border-bottom: none;
+    }
+
+    .card-header h5 {
+        font-weight: 700;
+        font-size: 18px;
+        margin: 0;
+    }
+
+    /* Tiêu đề phụ (Thông tin Cấp số) */
+    .sub-title-cap-so {
+        color: #2169ac !important; /* Chuyển từ text-success sang xanh đậm */
+        font-weight: 700 !important;
+        font-size: 18px;
+        margin-bottom: 15px;
+        padding-top: 10px;
+    }
+
+    /* 3. Style Nút */
+    /* Nút Cấp số Văn bản Nội bộ (Chuyển từ btn-success sang btn-primary) */
+    .btn-primary.btn-lg {
+        background-color: #2169ac;
+        border-color: #2169ac;
+        font-weight: 600;
+        padding: 10px 20px;
+        min-width: 250px;
+    }
+    .btn-primary.btn-lg:hover {
+        background-color: #1a5180;
+        border-color: #1a5180;
+    }
+
+    /* Nút Quay lại */
+    .btn-secondary.btn-lg {
+        background-color: #6c757d;
+        border-color: #6c757d;
+        font-weight: 600;
+        padding: 10px 20px;
+    }
+</style>
+
+<div class="content-wrapper">
+
+    <h2 class="page-title">CẤP SỐ VĂN BẢN NỘI BỘ</h2>
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item"><a href="{% url 'role_redirect' %}">Trang chủ</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'vb_noi_bo_cap_so' %}">Cấp số văn bản nội bộ</a></li>
+        <li class="breadcrumb-item active">Cấp số</li>
+    </ol>
+
+    {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card shadow mb-4">
+        <div class="card-header">
+            <h5 class="m-0 font-weight-bold">Thông tin chính</h5>
+        </div>
+        <div class="card-body">
+
+            <form method="POST" action="{% url 'vb_noi_bo_cap_so' document_id=document.pk %}">
+                {% csrf_token %}
+
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <label class="form-label">Trích yếu (*)</label>
+                        <textarea class="form-control" rows="2" readonly>{{ document.trich_yeu }}</textarea>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Phòng ban ban hành</label>
+                        <input type="text" class="form-control" value="{{ document.phong_ban_ban_hanh }}" readonly>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Nơi lưu bản chính</label>
+                        <input type="text" class="form-control" value="{{ document.noi_luu_ban_chinh }}" readonly>
+                    </div>
+                </div>
+
+                <hr>
+                <h5 class="sub-title-cap-so">Thông tin Cấp số</h5>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="{{ form.so_hieu.id_for_label }}" class="form-label">{{ form.so_hieu.label }} (*)</label>
+                        {% render_field form.so_hieu class="form-control" placeholder="Nhập Số ký hiệu" %}
+                        {% for error in form.so_hieu.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="{{ form.nguoi_ky_van_ban.id_for_label }}" class="form-label">{{ form.nguoi_ky_van_ban.label }}</label>
+                        {% render_field form.nguoi_ky_van_ban class="form-select" %}
+                        {% for error in form.nguoi_ky_van_ban.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    {% comment %}
+                    {% if form.ngay_ban_hanh %}
+                        <div class="col-md-6">
+                            <label for="{{ form.ngay_ban_hanh.id_for_label }}" class="form-label">{{ form.ngay_ban_hanh.label }}</label>
+                            {% render_field form.ngay_ban_hanh class="form-control" %}
+                        </div>
+                    {% endif %}
+                    {% endcomment %}
+                </div>
+
+                <div class="mt-4 text-center">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fas fa-save"></i> Cấp số Văn bản Nội bộ
+                    </button>
+                    <a href="{% url 'vb_noi_bo_chi_tiet_van_thu' document_id=document.pk %}" class="btn btn-secondary btn-lg ms-3">
+                        <i class="fas fa-arrow-left"></i> Quay lại
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

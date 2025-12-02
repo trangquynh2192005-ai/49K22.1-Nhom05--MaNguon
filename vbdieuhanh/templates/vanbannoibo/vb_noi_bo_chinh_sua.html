@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Chỉnh sửa Văn bản nội bộ{% endblock %}
+
+{% block content %}
+<style>
+    /* CSS tùy chỉnh cho tiêu đề thẻ bài */
+    .card-header-custom {
+        background-color: #2169ac !important; /* Màu xanh dương đậm */
+        color: white;
+    }
+    /* Style cho các nút chuyển giao */
+    .btn-transfer-vanthu {
+        background-color: #f7a31b; /* Màu cam */
+        border-color: #f7a31b;
+        color: white;
+    }
+    .btn-transfer-vanthu:hover {
+        background-color: #d68f12;
+        border-color: #d68f12;
+    }
+    .btn-transfer-xuly {
+        background-color: #28a745; /* Màu xanh lá cây */
+        border-color: #28a745;
+        color: white;
+    }
+    .btn-transfer-xuly:hover {
+        background-color: #218838;
+        border-color: #218838;
+    }
+    /* Căn chỉnh lại cho form inputs */
+    .form-label {
+        margin-bottom: 0.25rem;
+    }
+</style>
+
+<div class="content-wrapper">
+
+    <h2 class="page-title">CHỈNH SỬA VĂN BẢN NỘI BỘ</h2>
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item"><a href="{% url 'role_redirect' %}">Trang chủ</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'vb_noi_bo_da_gui_view' %}">Văn bản nội bộ đã gửi</a></li>
+        <li class="breadcrumb-item active">Chỉnh sửa</li>
+    </ol>
+
+    {# HIỂN THỊ THÔNG BÁO LỖI/THÀNH CÔNG #}
+    {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card shadow mb-4">
+        <div class="card-header card-header-custom">
+            <i class="fas fa-edit me-2"></i> THÔNG TIN CHỈNH SỬA
+        </div>
+        <div class="card-body">
+
+            {# FORM SUBMIT: Cần enctype="multipart/form-data" để gửi file đính kèm #}
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                {# Hiển thị form #}
+                {% for field in form %}
+                    <div class="mb-3">
+                        <label for="{{ field.id_for_label }}" class="form-label">
+                            <strong>{{ field.label }}</strong>
+                            {% if field.field.required %} <span class="text-danger">(*)</span> {% endif %}
+                        </label>
+                        {{ field }}
+                        {% if field.help_text %}
+                            <div class="form-text">{{ field.help_text }}</div>
+                        {% endif %}
+                        {% if field.errors %}
+                            <div class="text-danger small">{{ field.errors }}</div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+
+                <hr>
+
+                {# BỐN THAO TÁC (BUTTONS) #}
+                <div class="d-flex justify-content-end flex-wrap gap-2">
+
+                    {# 1. LƯU CHỈNH SỬA (status='ban_nhap') #}
+                    <button type="submit" name="action" value="save" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Lưu chỉnh sửa
+                    </button>
+
+                    {# 2. CHUYỂN VĂN THƯ CẤP SỐ (status='cho_cap_so') #}
+                    {# Cần JS để xác nhận trước khi chuyển trạng thái quan trọng #}
+                    <button type="submit" name="action" value="transfer_vanthu" class="btn btn-transfer-vanthu" id="btn-transfer-vanthu">
+                        <i class="fas fa-file-export"></i> Chuyển văn thư cấp số
+                    </button>
+
+                    {# 3. CHUYỂN XỬ LÝ (Redirect đến trang chọn người nhận xử lý) #}
+                    {# Cần JS để xác nhận trước khi chuyển trạng thái quan trọng #}
+                    <button type="submit" name="action" value="transfer_xuly" class="btn btn-transfer-xuly" id="btn-transfer-xuly">
+                        <i class="fas fa-people-arrows"></i> Chuyển xử lý
+                    </button>
+
+                    {# 4. HỦY (Quay lại trang danh sách) #}
+                    <a href="{% url 'vb_noi_bo_da_gui_view' %}" class="btn btn-secondary"><i class="fas fa-times"></i> Hủy</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+{% endblock content %}
+
+{# SỬ DỤNG JAVASCRIPT ĐỂ XÁC NHẬN CHO CÁC THAO TÁC QUAN TRỌNG #}
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const transferVanThuButton = document.getElementById('btn-transfer-vanthu');
+        const transferXuLyButton = document.getElementById('btn-transfer-xuly');
+
+        // Hàm xử lý xác nhận trước khi gửi cho Văn thư
+        if (transferVanThuButton) {
+            transferVanThuButton.addEventListener('click', function(e) {
+                // Sử dụng confirm() để hỏi người dùng trước khi thực hiện hành động
+                if (!confirm("Bạn có chắc chắn muốn gửi văn bản này cho Văn thư cấp số không?")) {
+                    e.preventDefault(); // Ngăn form submit nếu người dùng chọn 'Cancel'
+                }
+            });
+        }
+
+        // Hàm xử lý xác nhận trước khi chuyển xử lý
+        if (transferXuLyButton) {
+            transferXuLyButton.addEventListener('click', function(e) {
+                // Sử dụng confirm() để hỏi người dùng trước khi thực hiện hành động
+                if (!confirm("Bạn có chắc chắn muốn chuyển văn bản này sang luồng xử lý không?")) {
+                    e.preventDefault(); // Ngăn form submit nếu người dùng chọn 'Cancel'
+                }
+            });
+        }
+    });
+</script>
+{% endblock extra_js %}

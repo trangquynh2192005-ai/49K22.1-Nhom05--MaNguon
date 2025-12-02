@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Chi tiết VB Đã Phát Hành{% endblock %}
+
+{% block content %}
+<style>
+    /* -------------------------------------- */
+    /* STYLE CHUNG (Dựa trên image_bf4664.png) */
+    /* -------------------------------------- */
+    .section-header {
+        background-color: #2169ac; /* Màu xanh đậm cho tiêu đề section */
+        color: white;
+        padding: 10px 15px;
+        font-weight: bold;
+        text-transform: uppercase;
+        border-radius: 4px 4px 0 0;
+        margin-top: 20px;
+    }
+    .info-box, .process-box {
+        background-color: #ffffff;
+        padding: 20px;
+        border-radius: 0 0 4px 4px;
+        border: 1px solid #dcdcdc;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    .info-item {
+        margin-bottom: 10px;
+    }
+    .info-label {
+        font-weight: bold;
+        color: #2169ac;
+        display: inline-block;
+        min-width: 150px; /* Giúp căn chỉnh cột nhãn */
+    }
+    .status-tag {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 0.8rem;
+        font-weight: bold;
+        color: white;
+    }
+    .status-vanthu { background-color: #f7a944; } /* Vàng cam */
+    .status-canbo { background-color: #38c172; } /* Xanh lá */
+    .detail-card {
+        background-color: #f8f9fa; /* Nền nhạt hơn cho thông tin chính */
+        border-radius: 8px;
+        padding: 25px;
+    }
+    .info-grid {
+        /* Điều chỉnh lại grid để phù hợp với hình ảnh C02C39 */
+        grid-template-columns: repeat(3, 1fr);
+    }
+    .info-header {
+        /* Giống như hình C02C39 */
+        font-size: 1.5rem;
+        color: #2169ac;
+        margin-bottom: 15px;
+        font-weight: bold;
+    }
+    /* Các style khác từ code gốc của bạn vẫn được giữ */
+</style>
+
+<div class="container-fluid">
+    <h5 class="main-title-section mb-3">
+        <span class="me-2">&larr;</span> Xử lý văn bản đi
+    </h5>
+
+    <div class="info-box">
+        <div class="info-header">THÔNG TIN CHÍNH</div>
+
+        <div class="info-grid">
+
+            <div class="info-item">
+                <label>Trích yếu:</label>
+                <span>{{ document.Abstract|default:"Không có" }}</span>
+            </div>
+            <div class="info-item">
+                <label>Lĩnh vực văn bản:</label>
+                <span>{{ document.Category.CategoryName|default:"N/A" }}</span>
+            </div>
+            <div class="info-item">
+                <label>Loại văn bản:</label>
+                <span>{{ document.DocumentType.DocumentTypeName|default:"N/A" }}</span>
+            </div>
+            <div class="info-item">
+                <label>Ngày lưu:</label>
+                <span>{{ document.IssuedDate|date:"d/m/Y" }}</span>
+            </div>
+
+            <div class="info-item">
+                <label>Nơi lưu bản chính:</label>
+                <span>{{ document.IssuePlace|default:"Văn phòng Sở" }}</span>
+            </div>
+            <div class="info-item">
+                <label>Người ký văn bản:</label>
+                <span>{{ document.Signer|default:"N/A" }}</span>
+            </div>
+            <div class="info-item">
+                <label>Cơ quan ban hành:</label>
+                <span>{{ document.Agency|default:"STTTT Tiền Giang" }}</span>
+            </div>
+
+            <div class="info-item">
+                <label>Nhân viên tạo:</label>
+                <span>{{ document.Creator.Employee.EmployeeName|default:"N/A" }}</span>
+            </div>
+            <div class="info-item">
+                <label>Phòng ban soạn:</label>
+                <span>{{ document.Department.DepartmentName|default:"N/A" }}</span>
+            </div>
+            <div class="info-item">
+                <label>Số bản phát hành:</label>
+                <span>{{ document.IssuedNumber|default:1 }}</span>
+            </div>
+
+        </div>
+
+        <div class="d-flex justify-content-start pt-3 border-top">
+            <a href="{% url 'view_released_file' document.pk %}" class="btn btn-primary btn-action me-2">
+                <i class="fas fa-eye"></i> Xem
+            </a>
+
+            <button type="button" class="btn btn-info btn-action me-2" disabled>
+                <i class="fas fa-undo"></i> Thu hồi
+            </button>
+
+            <a href="{% url 'process_out_released' %}" class="btn btn-secondary btn-action">
+                <i class="fas fa-arrow-left"></i> Trở về
+            </a>
+        </div>
+    </div>
+
+    <div class="section-header">QUÁ TRÌNH XỬ LÝ VĂN BẢN ĐI</div>
+    <div class="process-box">
+        <table class="table table-bordered table-striped table-hover align-middle text-center">
+            <thead>
+                <tr>
+                    <th style="width: 5%">STT</th>
+                    <th style="width: 15%">Cán bộ gửi</th>
+                    <th style="width: 25%">Nội dung yêu cầu</th>
+                    <th style="width: 15%">Cán bộ nhận</th>
+                    <th style="width: 10%">Ngày nhận</th>
+                    <th style="width: 20%">Nội dung xử lý</th>
+                    <th style="width: 10%">Tập tin đính kèm</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for transfer in document_transfers %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ transfer.sender.EmployeeName|default:"N/A" }}</td>
+                    <td>{{ transfer.note|default:"Không có" }}</td>
+                    <td>
+                        {% if transfer.receiver.Position == 'Văn Thư' %}
+                            <span class="status-tag status-vanthu">Văn Thư Sở</span>
+                        {% else %}
+                            <span class="status-tag status-canbo">{{ transfer.receiver.EmployeeName|default:"N/A" }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ transfer.transfer_date|date:"d/m/Y H:i" }}</td>

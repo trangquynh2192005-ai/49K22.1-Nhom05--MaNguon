@@ -1,0 +1,334 @@
+{% extends 'base.html' %}
+{% block title %}Thêm Văn bản đến{% endblock %}
+{% block content %}
+   <style>
+    body {
+         font-family: 'Montserrat', sans-serif;
+         background-color: #b8def7;
+         margin: 0;
+         padding: 0;
+         display: flex;
+    }
+
+    .divider {
+         border-top: 3px solid #ffffff;
+         opacity: 1;
+         margin-top: 5px;
+         margin-bottom: 20px;
+    }
+   /* Nội dung chính */
+    .content {
+        padding: 10px;
+        margin-bottom: 20px;
+    }
+
+
+    .page-title {
+        font-family: 'Poppins', sans-serif;
+        color: #2169ac;
+        margin-bottom: 25px;
+        font-weight: 600;
+        margin-top: 30px;
+    }
+
+
+   /* Form nhập */
+   form .form-control {
+     padding: 8px 10px;
+     font-size: 14px;
+   }
+
+
+
+
+   .action-buttons {
+     display: flex;
+     flex-direction: column;
+     align-items: flex-start;
+     margin-top: 10px;
+     gap: 10px;
+   }
+
+
+   .action-buttons .btn {
+     margin-bottom: 5px;
+   }
+
+
+/* --- CSS Cho Khối Chứa (Bo góc, Đổ bóng) --- */
+.table-section {
+    margin-bottom: 20px;
+}
+
+/* Tiêu đề THÔNG TIN CHÍNH - HIGHLIGHT NỀN XANH ĐẬM, CHỮ TRẮNG */
+.table-header-custom {
+    background-color: #2169ac !important;
+    color: #fff !important;
+    font-size: 16px;
+    font-weight: 700 !important;
+    padding: 8px 15px;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    margin-bottom: 0;
+}
+
+/* Container bảng - Áp dụng bo góc, đổ bóng và viền cho toàn bộ khối */
+.table-responsive-custom {
+    background-color: #fff;
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    border: 1px solid #dee2e6; /* Viền nhẹ cho toàn bộ khối bảng */
+    overflow: hidden;
+}
+
+    /* --- CSS Cho Bảng (Lưới, Dòng Xen Kẽ, Kích thước) --- */
+    .table {
+        background: #fff;
+        font-size: 14px;
+        border-collapse: collapse; /* RẤT QUAN TRỌNG để viền liền mạch */
+        border: none;
+        margin-bottom: 0;
+        width: 100%;
+    }
+
+    /* Header bảng (thead) */
+    .table thead th {
+        background-color: #2169ac;
+        color: #fff;
+        text-align: center;
+        font-weight: 600;
+        padding: 0.75rem 0.5rem;
+        white-space: nowrap;
+
+        /* ĐÃ THÊM: Kẻ dọc mỏng màu xanh nhạt */
+        border-right: 1px solid #5a8fb4;
+        border-top: none !important;
+        border-left: none;
+        border-bottom: none !important;
+    }
+
+    /* Loại bỏ kẻ dọc ở cột cuối cùng của Header */
+    .table thead th:last-child {
+        border-right: none;
+    }
+
+    /* Ô dữ liệu (td) */
+    .table td {
+        vertical-align: middle;
+        text-align: center;
+        padding: 0.5rem 0.5rem;
+
+        /* Kẻ ngang mỏng (border-top) */
+        border-top: 1px solid #dee2e6;
+
+        /* ĐÃ THÊM: Kẻ dọc mỏng cùng màu kẻ ngang */
+        border-right: 1px solid #dee2e6;
+        border-bottom: none !important;
+        border-left: none;
+    }
+
+    /* Loại bỏ kẻ dọc ở cột cuối cùng của nội dung */
+    .table td:last-child {
+        border-right: none;
+    }
+
+    /* Hiệu ứng DÒNG XEN KẼ (Kẻ trắng/Màu nhạt) */
+    .table tbody tr:nth-child(even) {
+        background-color: #f7f9fb;
+    }
+    .table tbody tr:nth-child(odd) {
+        background-color: #ffffff;
+    }
+
+    /* Định dạng cột Căn trái */
+    .table td:nth-child(2),
+    .table td:nth-child(3) {
+        text-align: left;
+    }
+    .table thead th:nth-child(2),
+    .table thead th:nth-child(3) {
+        text-align: left !important;
+    }
+
+    /* Hiệu ứng HOVER */
+    .table tbody tr:hover {
+        background-color: #f0f4f7 !important;
+        cursor: pointer;
+    }
+
+    /* Đảm bảo dòng cuối không có border dưới */
+    .table tbody tr:last-child td {
+        border-bottom: none !important;
+    }
+
+
+   .text-success {
+     color: green !important;
+   }
+
+
+   .text-danger {
+     color: red !important;
+   }
+
+    form.document-form {
+        padding: 20px 20px;
+        max-width: 3000px;
+        margin: 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        justify-content: flex-start;
+    }
+    form.document-form p {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 10px;
+        flex: 1 1 calc(25% - 20px);
+        min-width: 230px;
+    }
+
+
+    form.document-form label {
+        font-weight: 600;
+        color: #2169ac;
+        margin-bottom: 6px;
+    }
+
+
+    form.document-form .btn {
+        background-color: #2169ac;
+        color: #fff;
+        padding: 10px 30px;
+        font-weight: 5;
+        transition: all 0.2s ease;
+    }
+
+    form.document-form .btn:hover {
+        background-color: #164b7d;
+    }
+
+ </style>
+
+ <!-- Content -->
+ <div class="content">
+   <h3 class="page-title"><i class="fa-solid fa-arrow-left"></i> Thêm văn bản đến</h3>
+     <div class="divider mb-3"></div>
+
+   <!-- Form nhập -->
+<form method="post" enctype="multipart/form-data" class="document-form mb-4" action="{% url 'incoming_documents' %}" id="document-form">
+      {% csrf_token %}
+       <div class="row mb-2">
+            {{ form.as_p}}
+       </div>
+    <div>
+        <button type="submit" name="action" value="save_draft" class="btn btn-primary mt-2">Thêm (Lưu tạm)</button>
+        <button type="submit" name="action" value="send_to_leader" class="btn btn-primary mt-2" id="send-to-leader-btn">Chuyển lãnh đạo duyệt</button>
+    </div>
+</form>
+
+      {% if documents %}
+  <div>
+    <h5 class="text-primary mb-3">Thông tin văn bản:</h5>
+   <table class="table align-middle">
+       <thead>
+       <tr>
+           <th>STT</th>
+           <th>ID</th>
+           <th>Trích yếu</th>
+           <th>Số ký hiệu</th>
+           <th>Loại văn bản</th>
+           <th>Ngày ban hành</th>
+           <th>Hạn trả lời</th>
+           <th>Độ khẩn</th>
+           <th>Lãnh đạo phê duyệt</th>
+           <th>Nơi ban hành</th>
+           <th>Người ký duyệt</th>
+           <th>File đính kèm</th>
+       </tr>
+       </thead>
+       <tbody>
+       {% for d in documents %}
+         <tr>
+               <td>{{ forloop.counter }}</td>
+               <td>{{ d.DocumentIncomeID }}</td>
+               <td>{{ d.Abstract|truncatewords:8 }}</td>
+               <td>{{ d.Symbol }}</td>
+               <td>{{ d.DocumentType }}</td>
+               <td>{{ d.IssuedDate|date:"d/m/Y" }}</td>
+               <td>{{ d.ReplyDate|date:"d/m/Y" }}</td>
+               <td>{{ d.Urgency }}</td>
+               <td>{{ d.Leader }}</td>
+               <td>{{ d.IssuePlace }}</td>
+               <td>{{ d.Signer }}</td>
+               <td>
+                    {% if d.File %}
+                      <a href="{{ d.File.url }}" target="_blank" onclick="event.stopPropagation();">Xem</a>
+                    {% else %}
+                      Không có file đính kèm
+                    {% endif %}
+               </td>
+           </tr>
+       {% endfor %}
+       </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('document-form');
+    const sendButton = document.getElementById('send-to-leader-btn');
+
+    if (form && sendButton) {
+        // === ĐẢM BẢO URL ĐÚNG ===
+        // Dựa trên lỗi 404 Not Found, chúng ta buộc URL phải là '/themvanbanden/'
+        // Giả định URL của view 'incoming_documents' là '/themvanbanden/'
+        const correctUrl = '{% url "incoming_documents" %}';
+
+        sendButton.addEventListener('click', function(e) {
+            e.preventDefault();
+
+            const formData = new FormData(form);
+            formData.append('action', 'send_to_leader');
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+            fetch(correctUrl, { // SỬ DỤNG correctUrl
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-CSRFToken': csrfToken,
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        // Thử lấy thêm thông tin lỗi từ phản hồi
+                        return response.text().then(text => {
+                            // In ra nội dung lỗi server (thường là HTML)
+                            console.error('Server response text:', text);
+                            throw new Error('Server returned an error (Status: ' + response.status + ').');
+                        });
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success && data.redirect_urls && data.redirect_urls.length >= 2) {
+                        console.log(data.message);
+                        window.open(data.redirect_urls[1], '_blank');
+                        window.location.href = data.redirect_urls[0];
+                    } else {
+                        alert(data.message || 'Lỗi xử lý văn bản.');
+                    }
+                })
+                .catch(error => {
+                    console.error('Lỗi AJAX:', error);
+                    alert('Lỗi kết nối. Vui lòng kiểm tra console.');
+                });
+            });
+        }
+    });
+</script>
+{% endblock %}
+

@@ -1,0 +1,406 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    /* ... (Giữ nguyên các CSS đã điều chỉnh cho màu xanh đậm, nút, và header bảng) ... */
+
+    /* 1. CSS Giao diện chung (Đảm bảo có style nền để giao diện đẹp) */
+
+
+    /* Tiêu đề trang chính */
+    .page-title {
+        font-family: 'Poppins', sans-serif;
+        color: #2169ac;
+        margin-bottom: 15px;
+        font-weight: 600;
+        font-size: 24px;
+        margin-top: 0;
+    }
+
+    /* Breadcrumb link color */
+    .breadcrumb a {
+        color: #2169ac;
+    }
+
+    /* 2. KHU VỰC TRA CỨU: TÊN TRƯỜNG THÔNG TIN */
+    .form-label {
+        font-weight: 600;
+        color: #2169ac !important; /* Xanh đậm cho labels */
+        margin-bottom: 6px;
+        font-size: 14px;
+    }
+
+    /* Input và Select */
+    .form-control, .form-select {
+        padding: 8px 10px;
+        font-size: 14px;
+        height: 38px;
+        border-radius: 4px;
+        border: 1px solid #ced4da;
+    }
+
+    /* Tiêu đề TRA CỨU THÔNG TIN */
+    .search-title {
+        color: #2169ac !important; /* Xanh đậm cho tiêu đề TRA CỨU */
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 15px;
+    }
+
+    /* Nút Tìm */
+    .btn-tim-custom {
+        background-color: #2169ac;
+        border-color: #2169ac;
+        color: #fff;
+        padding: 8px 20px;
+        font-weight: 600;
+        min-width: 100px;
+        border-radius: 4px;
+        float: right;
+    }
+    .btn-tim-custom:hover {
+        background-color: #1a5180;
+        border-color: #1a5180;
+    }
+
+    /* 3. KHU VỰC BẢNG */
+
+    /* Giao diện Tabs */
+    .nav-tabs {
+        border-bottom: 1px solid #dee2e6;
+        margin-bottom: 0;
+    }
+    .nav-tabs .nav-link {
+        border: 1px solid #dee2e6;
+        border-bottom: 1px solid transparent;
+        border-top-left-radius: 8px;
+        border-top-right-radius: 8px;
+        color: #2169ac;
+        font-weight: 600;
+        background-color: #f7f7f7; /* Nền tab không active */
+        margin-right: 2px;
+    }
+    .nav-tabs .nav-link.active {
+        color: #fff;
+        background-color: #2169ac; /* Nền tab active */
+        border-color: #2169ac;
+        border-bottom-color: transparent;
+    }
+
+    /* Container nội dung */
+    .tab-content-container {
+        background-color: #fff;
+        border: 1px solid #dee2e6;
+        border-top: none;
+        border-radius: 0 0 8px 8px;
+        padding: 20px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        margin-bottom: 20px;
+    }
+
+    /* Header bảng */
+    .table thead th {
+        background-color: #2169ac !important; /* Xanh đậm cho header bảng */
+        color: #fff !important;
+        text-align: center;
+        font-weight: 600;
+    }
+
+    /* Màu liên kết cột Trích yếu */
+    .table td.trich-yeu-link a {
+        color: #2169ac !important; /* Xanh đậm nhất quán */
+        font-weight: 500;
+        text-decoration: none;
+    }
+
+    /* Nút Chỉnh sửa (vàng) */
+    .btn-warning.btn-sm.p-1 {
+        padding: 0.3rem 0.5rem !important;
+        background-color: #ffc107 !important;
+        border-color: #ffc107 !important;
+        color: #212529 !important;
+    }
+    .btn-primary.btn-sm.p-1, .btn-danger.btn-sm.p-1 {
+        padding: 0.3rem 0.5rem !important;
+    }
+</style>
+
+<div class="content-wrapper">
+    <h2 class="page-title">VĂN BẢN NỘI BỘ ĐÃ GỬI</h2>
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item"><a href="{% url 'role_redirect' %}">Trang chủ</a></li>
+        <li class="breadcrumb-item"><a href="#">Văn bản nội bộ</a></li>
+        <li class="breadcrumb-item active">Văn bản nội bộ đã gửi</li>
+    </ol>
+
+    {# KHU VỰC TABS #}
+    <ul class="nav nav-tabs" id="myTab" role="tablist">
+        <li class="nav-item" role="presentation">
+            <a class="nav-link {% if active_tab == 'tat_ca' %}active{% endif %}"
+               href="{% url 'vb_noi_bo_da_gui_view' %}?status=tat_ca">Tất cả</a>
+        </li>
+        <li class="nav-item" role="presentation">
+            <a class="nav-link {% if active_tab == 'dang_soan_thao' %}active{% endif %}"
+               href="{% url 'vb_noi_bo_da_gui_view' %}?status=dang_soan_thao">Bản nháp</a>
+        </li>
+        <li class="nav-item" role="presentation">
+            <a class="nav-link {% if active_tab == 'cho_cap_so' %}active{% endif %}"
+               href="{% url 'vb_noi_bo_da_gui_view' %}?status=cho_cap_so">VBNB chờ cấp số</a>
+        </li>
+        <li class="nav-item" role="presentation">
+            <a class="nav-link {% if active_tab == 'da_cap_so' %}active{% endif %}"
+               href="{% url 'vb_noi_bo_da_gui_view' %}?status=da_cap_so">VBNB đã được cấp số</a>
+        </li>
+        <li class="nav-item" role="presentation">
+            <a class="nav-link {% if active_tab == 'da_chuyen_xu_ly' %}active{% endif %}"
+               href="{% url 'vb_noi_bo_da_gui_view' %}?status=da_chuyen_xu_ly">VBNB đã chuyển xử lý</a>
+        </li>
+        <li class="nav-item" role="presentation">
+            <a class="nav-link {% if active_tab == 'tra_lai' %}active{% endif %}"
+               href="{% url 'vb_noi_bo_da_gui_view' %}?status=tra_lai">VBNB trả lại</a>
+        </li>
+    </ul>
+
+    {# KHU VỰC NỘI DUNG TAB VÀ TRA CỨU #}
+    <div class="tab-content-container">
+        <div class="tab-content" id="myTabContent">
+            <div class="tab-pane fade show active" role="tabpanel">
+
+                <div class="search-form-container">
+
+                    <h5 class="search-title">TRA CỨU THÔNG TIN</h5>
+
+                    <form method="GET" class="row g-3">
+                        <input type="hidden" name="status" value="{{ active_tab }}">
+
+                        {# LOGIC BỐ CỤC CHO TAB 'TẤT CẢ' #}
+                        {% if active_tab == 'tat_ca' %}
+
+                        <div class="col-md-3">
+                            <label for="search_status" class="form-label">Trạng thái</label>
+                            <select class="form-select form-select-sm" id="search_status" name="search_status">
+                                <option value="" {% if not search_status %}selected{% endif %}>Tất cả trạng thái</option>
+                                <option value="DANG_SOAN_THAO" {% if search_status == 'DANG_SOAN_THAO' %}selected{% endif %}>Bản nháp</option>
+                                <option value="cho_cap_so" {% if search_status == 'cho_cap_so' %}selected{% endif %}>Chờ cấp số</option>
+                                <option value="da_cap_so" {% if search_status == 'da_cap_so' %}selected{% endif %}>Đã cấp số</option>
+                                <option value="da_chuyen_xu_ly" {% if search_status == 'da_chuyen_xu_ly' %}selected{% endif %}>Đã chuyển xử lý</option>
+                                <option value="tra_lai" {% if search_status == 'tra_lai' %}selected{% endif %}>Trả lại</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="search_so_hieu" class="form-label">Số ký hiệu</label>
+                            <input type="text" class="form-control form-control-sm" id="search_so_hieu"
+                                   name="search_so_hieu"
+                                   placeholder="Nhập Số ký hiệu"
+                                   value="{{ search_so_hieu|default:'' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="search_trich_yeu" class="form-label">Trích yếu</label>
+                            <input type="text" class="form-control form-control-sm" id="search_trich_yeu"
+                                   name="search_trich_yeu"
+                                   placeholder="Nhập Trích yếu"
+                                   value="{{ search_trich_yeu|default:'' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="search_cap_do" class="form-label">Cấp độ</label>
+                            <select class="form-select form-select-sm" id="search_cap_do" name="search_cap_do">
+                                <option value="" {% if not search_cap_do %}selected{% endif %}>Tất cả</option>
+                                {% for code, label in cap_do_choices %}
+                                    <option value="{{ code }}"
+                                            {% if code == search_cap_do %}selected{% endif %}>
+                                        {{ label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        {# 🌟 BỔ SUNG LỌC THEO NGÀY GỬI - HÀNG MỚI #}
+                        <div class="col-md-3">
+                            <label for="search_date_from" class="form-label">Từ ngày</label>
+                            <input type="date" class="form-control form-control-sm" id="search_date_from"
+                                   name="search_date_from"
+                                   value="{{ search_date_from|default:'' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="search_date_to" class="form-label">Đến ngày</label>
+                            <input type="date" class="form-control form-control-sm" id="search_date_to"
+                                   name="search_date_to"
+                                   value="{{ search_date_to|default:'' }}">
+                        </div>
+
+                        {# LOGIC BỐ CỤC CHO CÁC TAB KHÁC #}
+                        {% else %}
+
+                        <div class="col-md-3">
+                            <label for="search_so_hieu" class="form-label">Số ký hiệu</label>
+                            <input type="text" class="form-control form-control-sm" id="search_so_hieu"
+                                   name="search_so_hieu"
+                                   placeholder="Nhập Số ký hiệu"
+                                   value="{{ search_so_hieu|default:'' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="search_trich_yeu" class="form-label">Trích yếu</label>
+                            <input type="text" class="form-control form-control-sm" id="search_trich_yeu"
+                                   name="search_trich_yeu"
+                                   placeholder="Nhập Trích yếu"
+                                   value="{{ search_trich_yeu|default:'' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="search_cap_do" class="form-label">Cấp độ</label>
+                            <select class="form-select form-select-sm" id="search_cap_do" name="search_cap_do">
+                                <option value="" {% if not search_cap_do %}selected{% endif %}>Tất cả</option>
+                                {% for code, label in cap_do_choices %}
+                                    <option value="{{ code }}"
+                                            {% if code == search_cap_do %}selected{% endif %}>
+                                        {{ label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        {# 🌟 BỔ SUNG LỌC THEO NGÀY GỬI #}
+                        <div class="col-md-3">
+                            <label for="search_date_from" class="form-label">Từ ngày</label>
+                            <input type="date" class="form-control form-control-sm" id="search_date_from"
+                                   name="search_date_from"
+                                   value="{{ search_date_from|default:'' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="search_date_to" class="form-label">Đến ngày</label>
+                            <input type="date" class="form-control form-control-sm" id="search_date_to"
+                                   name="search_date_to"
+                                   value="{{ search_date_to|default:'' }}">
+                        </div>
+
+                        {% endif %}
+
+                        <div class="col-12 mt-3 text-end">
+                            <button type="submit" class="btn btn-tim-custom"><i class="fas fa-search"></i> Tìm</button>
+                        </div>
+                    </form>
+                </div>
+
+                <hr style="border-top: 1px solid #dee2e6; margin-top: 20px; margin-bottom: 20px;">
+
+                <div class="table-section">
+                    <h5 class="table-header-custom" style="font-size: 16px; font-weight: 700; color: #2169ac;">THÔNG TIN CHÍNH</h5>
+
+                    <div class="table-responsive table-responsive-custom">
+                        <table class="table table-bordered table-hover table-sm" style="font-size: 0.9rem;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 50px;">STT</th>
+                                    <th style="width: 80px;">Cấp độ</th>
+                                    <th>Trích yếu</th>
+                                    <th style="width: 150px;">Số ký hiệu</th>
+                                    <th style="width: 150px;">Ngày gửi</th>
+                                    {# CỘT TRẠNG THÁI CHO TAB 'TẤT CẢ' #}
+                                    {% if active_tab == 'tat_ca' %}
+                                        <th style="width: 120px;">Trạng thái</th>
+                                    {% endif %}
+                                    <th style="width: 100px;">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for doc in documents %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    {# 🌟 LOGIC CỘT CẤP ĐỘ #}
+                                    <td>
+                                        {% if doc.cap_do == 'HT' %}
+                                            <span class="text-danger">★ HT</span>
+                                        {% elif doc.cap_do == 'KT' %}
+                                            <span class="text-warning">★ K</span>
+                                        {% else %}
+                                            <span class="text-success">★ BT</span>
+                                        {% endif %}
+                                    </td>
+
+                                    {# CỘT TRÍCH YẾU #}
+                                    <td class="text-start trich-yeu-link">
+                                        {% if doc.trang_thai == 'DANG_SOAN_THAO' or doc.trang_thai == 'tra_lai' %}
+                                            <a href="{% url 'vb_noi_bo_chinh_sua' document_id=doc.pk %}">
+                                                <i class="fas fa-edit me-1"></i> {{ doc.trich_yeu }}
+                                            </a>
+                                        {% else %}
+                                            <a href="{% url 'vb_noi_bo_chi_tiet_gui' pk=doc.pk %}">
+                                                {{ doc.trich_yeu }}
+                                            </a>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>{{ doc.so_hieu }}</td>
+                                    <td>{{ doc.ngay_gui|date:"d/m/Y H:i" }}</td>
+
+                                    {# 🌟 LOGIC CỘT TRẠNG THÁI CHO TAB 'TẤT CẢ' #}
+                                    {% if active_tab == 'tat_ca' %}
+                                        <td>
+                                            {% if doc.trang_thai == 'DANG_SOAN_THAO' %}<span class="badge bg-secondary">Bản nháp</span>
+                                            {% elif doc.trang_thai == 'cho_cap_so' %}<span class="badge bg-info">Chờ cấp số</span>
+                                            {% elif doc.trang_thai == 'da_cap_so' %}<span class="badge bg-success">Đã cấp số</span>
+                                            {% elif doc.trang_thai == 'da_chuyen_xu_ly' %}<span class="badge bg-primary">Đã chuyển XL</span>
+                                            {% elif doc.trang_thai == 'tra_lai' %}<span class="badge bg-danger">Trả lại</span>
+                                            {% endif %}
+                                        </td>
+                                    {% endif %}
+
+                                    {# 🌟 LOGIC CỘT THAO TÁC #}
+                                    <td>
+                                        {# NÚT 1: CHỈNH SỬA / XEM CHI TIẾT #}
+                                        {% if doc.trang_thai == 'DANG_SOAN_THAO' or doc.trang_thai == 'tra_lai' %}
+                                            <a href="{% url 'vb_noi_bo_chinh_sua' document_id=doc.pk %}"
+                                                class="btn btn-warning btn-sm p-1 me-1"
+                                                title="Chỉnh sửa">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                        {% else %}
+                                            <a href="{% url 'vb_noi_bo_chi_tiet_gui' pk=doc.pk %}"
+                                                class="btn btn-primary btn-sm p-1 me-1"
+                                                title="Xem chi tiết">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                        {% endif %}
+
+                                        {# NÚT 2: XÓA #}
+                                        <form method="POST" action="{% url 'vb_noi_bo_xoa' pk=doc.pk %}" style="display:inline;">
+                                            {% csrf_token %}
+                                            <button type="submit"
+                                                    class="btn btn-danger btn-sm p-1"
+                                                    title="Xóa vĩnh viễn"
+                                                    onclick="return confirm('Bạn có chắc chắn muốn xóa văn bản: {{ doc.trich_yeu }} không?');">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="{% if active_tab == 'tat_ca' %}7{% else %}6{% endif %}" class="text-center">
+                                        Không có văn bản nào trong danh sách này.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <small class="text-muted">Tìm thấy {{ documents|length }} kết quả trên 1 trang.</small>
+                        <small>
+                            <span class="me-2">Cấp độ:</span>
+                            <span class="text-success me-2">● Bình thường (BT)</span>
+                            <span class="text-warning me-2">● Khẩn (K)</span>
+                            <span class="text-danger me-2">● Hỏa tốc (HT)</span>
+                        </small>
+                    </div>
+
+                </div>
+                </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

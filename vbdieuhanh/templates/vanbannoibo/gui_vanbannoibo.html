@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* 1. ĐỒNG NHẤT MÀU NỀN TRANG */
+    .content-wrapper {
+        padding-top: 20px;
+    }
+
+    /* 2. ĐỒNG NHẤT TIÊU ĐỀ, BREADCRUMB */
+    .page-title-custom {
+        font-family: 'Poppins', sans-serif;
+        color: #2169ac; /* Xanh đậm */
+        margin-bottom: 15px;
+        font-weight: 600;
+        font-size: 24px;
+        margin-top: 0;
+    }
+    .breadcrumb a {
+        color: #2169ac;
+    }
+
+    /* 3. KHỐI FORM CHÍNH (ĐỒNG NHẤT NỀN TRẮNG) */
+    .custom-form-container {
+        padding: 20px;
+        background-color: #fff; /* Đặt nền TRẮNG */
+        border: 1px solid #dee2e6;
+        border-radius: 8px; /* Bo góc */
+        box-shadow: none;
+        margin-bottom: 20px;
+    }
+
+    /* 4. ĐỒNG NHẤT LABELS VÀ INPUTS */
+    .custom-form-container label {
+        font-weight: 600; /* Đặt in đậm hơn */
+        color: #2169ac; /* Đặt màu xanh đậm */
+        margin-bottom: 6px;
+        font-size: 14px;
+    }
+
+    .custom-form-container .form-control,
+    .custom-form-container .form-select {
+        height: 38px;
+        font-size: 14px;
+        padding: 8px 12px;
+        border-radius: 4px;
+        border: 1px solid #ced4da;
+    }
+    /* Textarea Trích yếu */
+    #id_trich_yeu {
+        height: 100px;
+    }
+
+    /* 5. ĐỒNG NHẤT NÚT HÀNH ĐỘNG */
+    .custom-buttons .btn {
+        min-width: 150px;
+        padding: 10px 15px;
+        font-weight: 600;
+        border-radius: 4px;
+    }
+
+    /* Nút Chuyển Văn thư cấp số (Xanh đậm) */
+    .btn-cap-so {
+        background-color: #2169ac;
+        border-color: #2169ac;
+        color: #fff;
+    }
+    .btn-cap-so:hover {
+        background-color: #1a5180;
+        border-color: #1a5180;
+    }
+
+    /* Nút Chuyển xử lý (Màu vàng/cam đồng nhất với icon) */
+    .btn-chuyen-xu-ly {
+        background-color: #f7b731;
+        border-color: #f7b731;
+        color: #fff;
+        min-width: 160px;
+    }
+    .btn-chuyen-xu-ly:hover {
+        background-color: #e0a32d;
+        border-color: #e0a32d;
+    }
+
+    /* Nút Lưu nháp (Màu xám) */
+    .btn-luu-nhap {
+        background-color: #6c757d;
+        border-color: #6c757d;
+        color: #fff;
+    }
+    .btn-luu-nhap:hover {
+        background-color: #5a6268;
+        border-color: #5a6268;
+    }
+
+    /* Icon Cloud cho File đính kèm */
+    .custom-file-input {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .custom-file-input .form-control {
+        flex-grow: 1;
+    }
+    .file-input-group small {
+        display: block;
+        margin-top: 5px;
+    }
+    .custom-file-input .fa-cloud {
+        color: #2169ac;
+    }
+</style>
+
+<div class="content-wrapper">
+
+    {# 🌟 TIÊU ĐỀ TRANG #}
+    <h3 class="page-title-custom">
+        {% if is_editing %}<i class="fa-solid fa-edit me-2"></i> CHỈNH SỬA VĂN BẢN NỘI BỘ
+        {% else %}<i class="fa-solid fa-arrow-left me-2"></i> GỬI VĂN BẢN NỘI BỘ
+        {% endif %}
+    </h3>
+
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item"><a href="{% url 'role_redirect' %}">Trang chủ</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'vb_noi_bo_da_gui_view' %}">Văn bản nội bộ đã gửi</a></li>
+        <li class="breadcrumb-item active">
+            {% if is_editing %}Chỉnh sửa{% else %}Gửi mới{% endif %}
+        </li>
+    </ol>
+
+    {% comment %} Phần hiển thị thông báo Django messages {% endcomment %}
+    {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    {% endif %}
+    {% comment %} Kết thúc phần hiển thị messages {% endcomment %}
+
+    <div class="custom-form-container">
+
+        <form method="POST" enctype="multipart/form-data"
+            action="{% if is_editing %}{% url 'vb_noi_bo_chinh_sua' pk=document.pk %}{% else %}{% url 'vb_noi_bo_gui_moi_new' %}{% endif %}"
+            id="vanBanForm">
+            {% csrf_token %}
+
+            <div class="row mb-3">
+                <div class="col-md-4 mb-3">
+                    <label for="{{ form.cap_do.id_for_label }}" class="form-label">Cấp độ (<span class="text-danger">*</span>)</label>
+                    {{ form.cap_do }}
+                    {% for error in form.cap_do.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                </div>
+                <div class="col-md-8 mb-3">
+                    </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-4 mb-3">
+                    <label for="id_so_hieu" class="form-label">Số hiệu</label>
+                    <input type="text" class="form-control" id="id_so_hieu" name="so_hieu" placeholder="Nhập Số hiệu" value="{% if form.so_hieu.value %}{{ form.so_hieu.value }}{% endif %}" {% if document.trang_thai == 'da_cap_so' or document.trang_thai == 'cho_cap_so' %}readonly{% endif %}>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="{{ form.phong_ban_ban_hanh.id_for_label }}" class="form-label">Phòng ban ban hành (<span class="text-danger">*</span>)</label>
+                    {{ form.phong_ban_ban_hanh }}
+                    {% for error in form.phong_ban_ban_hanh.errors %}
+                        <small class="text-danger d-block">{{ error }}</small>
+                    {% endfor %}
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="{{ form.nguoi_ky_van_ban.id_for_label }}" class="form-label">Người ký văn bản (<span class="text-danger">*</span>)</label>
+                    {{ form.nguoi_ky_van_ban }}
+                    {% for error in form.nguoi_ky_van_ban.errors %}
+                        <small class="text-danger d-block">{{ error }}</small>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-4 mb-3">
+                    <label for="{{ form.phong_ban_nhan.id_for_label }}" class="form-label">Phòng ban nhận (<span class="text-danger">*</span>)</label>
+                    {{ form.phong_ban_nhan }}
+                    {% for error in form.phong_ban_nhan.errors %}
+                        <small class="text-danger d-block">{{ error }}</small>
+                    {% endfor %}
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="{{ form.noi_luu_ban_chinh.id_for_label }}" class="form-label">Nơi lưu bản chính</label>
+                    {{ form.noi_luu_ban_chinh }}
+                    {% for error in form.noi_luu_ban_chinh.errors %}
+                        <small class="text-danger d-block">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                <div class="col-md-4 mb-3 file-input-group">
+                    <label for="id_file_dinh_kem" class="form-label">Văn bản đính kèm (<span class="text-danger">*</span>)</label>
+                    <div class="custom-file-input">
+                        <input class="form-control" type="file" id="id_file_dinh_kem" name="file_dinh_kem" {% if not is_editing %}required{% endif %}>
+                         <a href="#" class="text-info" data-bs-toggle="modal" data-bs-target="#DocUploadModal" title="Chọn văn bản từ kho lưu trữ">
+                            <i class="fa-solid fa-cloud fa-lg"></i>
+                        </a>
+                    </div>
+                    <small class="text-muted">Chỉ chấp nhận file PDF hoặc DOCX.</small>
+                    {% comment %} Hiển thị file đính kèm hiện tại nếu đang chỉnh sửa {% endcomment %}
+                    {% if is_editing and document.file_dinh_kem %}
+                        <small class="text-info mt-1">File hiện tại: <a href="{{ document.file_dinh_kem.url }}" target="_blank">Xem file</a> (Sẽ được thay thế nếu chọn file mới)</small>
+                    {% endif %}
+                    {% for error in form.file_dinh_kem.errors %}
+                        <small class="text-danger d-block">{{ error }}</small>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                 <div class="col-md-12 mb-3">
+                    <label for="{{ form.trich_yeu.id_for_label }}" class="form-label">Trích yếu (<span class="text-danger">*</span>)</label>
+                    <textarea class="form-control" id="{{ form.trich_yeu.id_for_label }}" name="{{ form.trich_yeu.name }}" rows="4" placeholder="Nhập tóm tắt nội dung văn bản" required>{% if form.trich_yeu.value %}{{ form.trich_yeu.value }}{% endif %}</textarea>
+                    {% for error in form.trich_yeu.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                </div>
+                </div>
+
+            <div class="d-flex justify-content-start mt-4 custom-buttons">
+                <button type="submit" name="action" value="cap_so" class="btn btn-cap-so me-3">
+                    <i class="fa-solid fa-file-signature me-1"></i> Chuyển Văn thư cấp số
+                </button>
+                <button type="submit" name="action" value="chuyen_xu_ly" class="btn btn-chuyen-xu-ly me-3">
+                    <i class="fa-solid fa-person-running me-1"></i> Chuyển xử lý
+                </button>
+
+                {# NÚT: LƯU NHÁP #}
+                <button type="submit" name="action" value="luu_nhap" class="btn btn-luu-nhap">
+                    <i class="fa-solid fa-save me-1"></i> Lưu nháp
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+    {# MODAL (GIỮ NGUYÊN) #}
+    <div class="modal fade" id="DocUploadModal" tabindex="-1" aria-labelledby="DocUploadModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-warning text-white">
+                    <h5 class="modal-title" id="DocUploadModalLabel">CHỌN FILE TỪ KHO LƯU TRỮ</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Logic chọn file từ kho lưu trữ của hệ thống sẽ được đặt ở đây.</p>
+                    </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+<script>
+$(document).ready(function() {
+    // Logic JS hiện tại của bạn
+});
+</script>
+
+</div>
+{% endblock %}

@@ -1,0 +1,606 @@
+{% extends "base.html" %}
+
+
+{% block title %}Sửa thông tin nhân viên{% endblock %}
+
+
+{% block extra_head %}
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+{% endblock %}
+
+
+{% block content %}
+<style>
+body {
+   font-family: 'Montserrat', sans-serif;
+   background-color: #b8def7;
+   margin: 0;
+   padding: 0;
+   display: flex;
+   justify-content: center;
+   align-items: flex-start;
+   min-height: 100vh;
+}
+
+
+.main-wrapper {
+   display: flex;
+   background-color: #bfe3ff;
+   border-radius: 12px;
+   margin: 60px 10px;
+   width: 100%;
+   max-width: 1800px;
+   overflow: hidden;
+   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+
+.profile-sidebar {
+   flex: 0 0 280px;
+   background-color: white;
+   padding: 30px;
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   border-right: 1px solid #eee;
+   box-shadow: 2px 0 5px rgba(0,0,0,0.05);
+}
+
+
+.profile-avatar-container {
+   width: 120px;
+   height: 120px;
+   border-radius: 50%;
+   background-color: #e0f2f7;
+   display: flex;
+   justify-content: center;
+   align-items: center;
+   overflow: hidden;
+   margin-bottom: 15px;
+   border: 3px solid #4a90e2;
+   cursor: pointer;
+   transition: transform 0.2s;
+}
+
+
+.profile-avatar-container:hover { transform: scale(1.05); }
+
+
+.profile-avatar-container img {
+   width: 100%;
+   height: 100%;
+   object-fit: cover;
+}
+
+
+.default-avatar {
+   font-size: 60px;
+   color: #4a90e2;
+}
+
+
+.profile-name {
+   font-size: 20px;
+   font-weight: 700;
+   color: #2a4d69;
+   margin-bottom: 5px;
+   text-align: center;
+}
+
+
+.profile-position {
+   font-size: 14px;
+   color: #666;
+   margin-bottom: 20px;
+   text-align: center;
+}
+
+
+.btn-upload-avatar {
+   background-color: #f0f0f0;
+   color: #333;
+   padding: 8px 15px;
+   border: 1px solid #ccc;
+   border-radius: 8px;
+   font-size: 14px;
+   cursor: pointer;
+   transition: 0.3s;
+}
+
+
+.btn-upload-avatar:hover { background-color: #e0e0e0; }
+
+
+.form-content {
+   flex: 1;
+   padding: 30px 40px;
+   background-color: #bfe3ff;
+}
+
+
+.page-title {
+   color: #2169ac;
+   margin-bottom: 30px;
+   font-size: 27px;
+   display: flex;
+   align-items: center;
+   font-weight: bold;
+}
+
+
+.page-title .fa-arrow-left {
+   margin-right: 15px;
+   cursor: pointer;
+   font-size: 20px;
+}
+
+
+.form-grid {
+   display: grid;
+   grid-template-columns: repeat(3, 1fr);
+   gap: 20px 25px;
+}
+
+
+label {
+   font-weight: 600;
+   margin-bottom: 6px;
+   display: block;
+   color: #2169ac;
+   font-size: 14px;
+}
+
+
+input,
+select,
+.form-control,
+.form-select {
+   width: 100%;
+   padding: 10px 12px;
+   border: 1px solid #cceeff;
+   border-radius: 10px;
+   font-size: 14px;
+   transition: 0.3s;
+   background-color: white;
+   box-sizing: border-box;
+}
+
+
+input:focus, select:focus,
+.form-control:focus,
+.form-select:focus {
+   border-color: #4a90e2;
+box-shadow: 0 0 5px rgba(74,144,226,0.6);
+   outline: none;
+}
+
+
+.full { grid-column: 1 / 4; }
+
+
+.divider {
+   border-top: 1px solid #ffffff;
+   opacity: 0.8;
+   margin-top: 5px;
+   margin-bottom: 20px;
+}
+
+
+.signature-box-wrapper {
+   grid-column: 2 / 4;
+}
+
+
+.signature-box {
+   width: 100%;
+   height: 100px;
+   border: 2px dashed #aaddff;
+   border-radius: 10px;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   background-color: #f9fbff;
+   cursor: pointer;
+   transition: 0.3s;
+}
+
+
+.signature-box:hover { background-color: #eaf3ff; }
+
+
+.signature-box input[type="file"] { display: none; }
+
+
+.signature-preview {
+   max-height: 100%;
+   max-width: 100%;
+   border-radius: 8px;
+   object-fit: contain;
+}
+
+
+.form-group.bottom-row {
+   grid-column: 1 / 4;
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   padding-top: 10px;
+}
+
+
+.form-group.checkbox-group {
+   display:flex;
+   align-items:center;
+   gap:10px;
+}
+
+
+.form-actions button {
+   background-color: #4a90e2;
+   color: white;
+   padding: 12px 25px;
+   border: none;
+   border-radius: 12px;
+   font-size: 16px;
+   cursor: pointer;
+   transition: 0.3s;
+}
+
+
+.form-actions button:hover { background-color: #357ab8; }
+
+
+.toast-message {
+   position: fixed;
+   top: 20px;
+   right: 20px;
+   background-color: #4CAF50;
+   color: white;
+   padding: 15px 20px;
+   border-radius: 8px;
+   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+   opacity: 0;
+   transition: opacity 0.5s, transform 0.5s;
+   transform: translateY(-20px);
+   z-index: 1000;
+}
+
+
+.toast-message.show {
+   opacity: 1;
+   transform: translateY(0);
+}
+
+
+
+
+@media (max-width: 1024px) {
+   .main-wrapper { flex-direction: column; }
+   .profile-sidebar { border-right: none; border-bottom: 1px solid #eee; }
+   .form-grid { grid-template-columns: repeat(2, 1fr); }
+   .full { grid-column: 1 / 3; }
+   .signature-box-wrapper { grid-column: 1 / 3; }
+}
+
+
+@media (max-width: 600px) {
+   .form-grid { grid-template-columns: 1fr; }
+   .full { grid-column: 1; }
+   .signature-box-wrapper { grid-column: 1; }
+   .form-group.bottom-row { flex-direction: column; align-items: flex-start; }
+   .form-actions button { width: 100%; margin-top: 15px; }
+}
+</style>
+
+
+
+
+<div class="main-wrapper">
+   <div class="profile-sidebar">
+       <div class="profile-avatar-container" onclick="document.getElementById('avatarUpload').click()">
+           {% if request.user.userprofile.avatar %}
+               <img id="avatarPreview" src="{{ request.user.userprofile.avatar.url }}" alt="Avatar">
+               <i class="fa-solid fa-user default-avatar" id="defaultAvatarIcon" style="display: none;"></i>
+           {% else %}
+               <img id="avatarPreview" src="" alt="Avatar" style="display: none;">
+               <i class="fa-solid fa-user default-avatar" id="defaultAvatarIcon"></i>
+           {% endif %}
+       </div>
+
+
+       <div class="profile-name" id="profileNameDisplay">
+{{ request.user.first_name|default:"Chưa có tên" }} {{ request.user.last_name|default:"" }}
+       </div>
+
+
+       <div class="profile-position" id="profilePositionDisplay">
+           {{ request.user.userprofile.department|default:"Chưa rõ phòng ban" }}
+       </div>
+
+
+       <button type="button" class="btn-upload-avatar" onclick="document.getElementById('avatarUpload').click()">Chọn ảnh đại diện</button>
+   </div>
+
+
+   <div class="form-content">
+       <h2 class="page-title">
+           <i class="fa-solid fa-arrow-left" onclick="history.back()"></i> Thông tin cá nhân
+       </h2>
+       <div class="divider mb-3"></div>
+
+
+       {% if messages %}
+           <div style="margin-bottom: 20px;">
+           {% for message in messages %}
+               <div class="toast-message show" style="background-color: {% if message.tags == 'success' %}#4CAF50{% else %}#f44336{% endif %}; position: static; opacity: 1; transform: none;">
+                   {{ message }}
+               </div>
+           {% endfor %}
+           </div>
+       {% endif %}
+
+
+       <form id="employeeForm" method="POST" enctype="multipart/form-data">
+           {% csrf_token %}
+
+
+           <input type="file" id="avatarUpload" name="{{ p_form.avatar.name }}" accept="image/*" style="display: none;" onchange="previewAvatar(event)">
+           <div class="form-grid">
+
+
+               <div>
+                   <label for="id_username">Tên đăng nhập</label>
+                   <input type="text" id="id_username" name="username_static" value="{{ request.user.username }}" readonly class="form-control">
+               </div>
+
+
+               <div>
+                   <label for="{{ u_form.last_name.id_for_label }}">Họ</label>
+                   {{ u_form.last_name }}
+               </div>
+
+
+               <div>
+                   <label for="{{ u_form.first_name.id_for_label }}">Tên</label>
+                   {{ u_form.first_name }}
+               </div>
+
+
+               <div>
+                   <label for="{{ u_form.email.id_for_label }}">Email</label>
+                   {{ u_form.email }}
+               </div>
+
+
+               <div>
+                   <label for="{{ p_form.phone_number.id_for_label }}">Điện thoại</label>
+                   {{ p_form.phone_number }}
+               </div>
+
+
+               <div>
+                   <label for="{{ p_form.gender.id_for_label }}">Giới tính</label>
+                   {{ p_form.gender }}
+               </div>
+
+
+               <div>
+                   <label for="{{ p_form.ethnic_group.id_for_label }}">Dân tộc</label>
+                   {{ p_form.ethnic_group }}
+               </div>
+
+
+               <div>
+                   <label for="{{ p_form.educational_level.id_for_label }}">Trình độ học vấn</label>
+                   {{ p_form.educational_level }}
+               </div>
+
+
+               <div>
+                   <label for="status">Trạng thái</label>
+<input type="text" id="status" name="status_static" value="Đang hoạt động" readonly class="form-control">
+               </div>
+
+
+               <div class="full">
+                   <label for="{{ p_form.address.id_for_label }}">Địa chỉ</label>
+                   {{ p_form.address }}
+               </div>
+
+
+               <div>
+                   <label for="{{ p_form.date_of_birth.id_for_label }}">Ngày sinh</label>
+                   {{ p_form.date_of_birth }}
+               </div>
+
+
+               <div>
+                   <label for="cccd_number">Số CCCD</label>
+                   <input type="text" id="cccd_number" name="cccd_number" value="{{ p_form.cccd_number.value|default:'' }}" class="form-control" placeholder="Nhập số CCCD">
+               </div>
+               <div>
+                   <label for="cccd_issue_date">Ngày cấp</label>
+                   <input type="date" id="cccd_issue_date" name="cccd_issue_date" value="{{ p_form.cccd_issue_date.value|default:''|date:'Y-m-d' }}" class="form-control">
+               </div>
+
+
+               <div class="signature-box-wrapper">
+                   <label for="signature">Ảnh chữ ký</label>
+                   <div class="signature-box" onclick="document.getElementById('signatureUpload').click()">
+                       {% if request.user.userprofile.signature_image %}
+                           <img src="{{ request.user.userprofile.signature_image.url }}" class="signature-preview" alt="Chữ ký">
+                       {% else %}
+                           <span id="signatureText">Nhấp để tải ảnh chữ ký</span>
+                       {% endif %}
+
+
+                       <input type="file" id="signatureUpload" name="{{ p_form.signature_image.name }}" accept="image/*" onchange="previewSignature(event)" style="display: none;">
+                   </div>
+               </div>
+
+
+               <div class="form-group bottom-row">
+                   <div class="checkbox-group">
+                       <input type="checkbox" id="sync_employee_folder" name="sync_employee_folder" style="width:auto;">
+                       <label for="sync_employee_folder" style="margin-bottom:0; font-weight: 400;">Đồng bộ thư mục nhân viên</label>
+                   </div>
+                   <div class="form-actions">
+                        <button type="submit" id="saveButton">Lưu thông tin</button>
+                   </div>
+               </div>
+
+
+           </div>
+       </form>
+   </div>
+</div>
+
+
+<script>
+
+
+   function showToast(message, isSuccess = true) {
+       const toast = document.createElement('div');
+       toast.textContent = message;
+       toast.className = 'toast-message show';
+       toast.style.backgroundColor = isSuccess ? '#4CAF50' : '#f44336';
+       document.body.appendChild(toast);
+
+
+       setTimeout(() => {
+           toast.className = 'toast-message';
+setTimeout(() => { toast.remove(); }, 500);
+       }, 3000);
+   }
+
+
+   // Hàm xem trước ảnh đại diện
+   function previewAvatar(event) {
+       const file = event.target.files[0];
+       const avatarPreview = document.getElementById('avatarPreview');
+       const defaultAvatarIcon = document.getElementById('defaultAvatarIcon');
+
+
+       if (file) {
+           const reader = new FileReader();
+           reader.onload = e => {
+               avatarPreview.src = e.target.result;
+               avatarPreview.style.display = 'block';
+               defaultAvatarIcon.style.display = 'none';
+           };
+           reader.readAsDataURL(file);
+       } else {
+            if (!avatarPreview.src || avatarPreview.src.includes('default-image-url')) {
+                avatarPreview.src = '';
+                avatarPreview.style.display = 'none';
+                defaultAvatarIcon.style.display = 'block';
+           }
+       }
+   }
+
+
+   // Hàm xem trước chữ ký
+   function previewSignature(event) {
+       const file = event.target.files[0];
+       const box = document.querySelector('.signature-box-wrapper .signature-box');
+
+
+       if (file) {
+           const reader = new FileReader();
+           reader.onload = e => {
+               box.innerHTML = `<img src="${e.target.result}" class="signature-preview" alt="Chữ ký">`;
+           };
+           reader.readAsDataURL(file);
+       } else {
+           box.innerHTML = `<span id="signatureText">Nhấp để tải ảnh chữ ký</span>`;
+       }
+   }
+
+
+
+
+   // CHỨC NĂNG CHÍNH: SUBMIT FORM VÀ CẬP NHẬT SIDEBAR
+   document.addEventListener('DOMContentLoaded', function() {
+       const employeeForm = document.getElementById('employeeForm');
+
+
+       // --- Lấy các trường cần thiết ---
+       const lastNameInput = document.getElementById('{{ u_form.last_name.id_for_label }}');
+       const firstNameInput = document.getElementById('{{ u_form.first_name.id_for_label }}');
+
+
+       const nameDisplay = document.getElementById('profileNameDisplay');
+       const positionDisplay = document.getElementById('profilePositionDisplay');
+       const saveButton = document.getElementById('saveButton');
+
+       //Lấy giá trị Phòng ban ban đầu đang hiển thị
+       const initialDepartment = positionDisplay.innerText.trim() || "Chưa rõ phòng ban";
+
+
+       // 2. Bắt sự kiện submit form (Giữ nguyên logic AJAX/Redirect)
+       employeeForm.addEventListener('submit', function(e) {
+           e.preventDefault();
+
+
+           // formData LÚC NÀY ĐÃ CÓ AVATAR INPUT
+           const formData = new FormData(employeeForm);
+
+
+           saveButton.disabled = true;
+           saveButton.textContent = 'Đang lưu...';
+
+
+           fetch(this.action, {
+               method: 'POST',
+               body: formData
+           })
+           .then(response => {
+               if (!response.ok) {
+throw new Error('Lỗi server: ' + response.status);
+               }
+
+
+               // Nếu view trả về redirect (là hành vi của view hiện tại, do messages.success)
+               if (response.redirected) {
+                    window.location.href = response.url;
+                    return;
+               }
+               // Dùng cho trường hợp view trả về JSON, nhưng hiện tại view của bạn là redirect
+               return response.json();
+           })
+           .then(data => {
+               // Logic này chỉ chạy khi không có redirect
+               if (data && data.success) {
+                   // CẬP NHẬT SIDEBAR SAU KHI LƯU THÀNH CÔNG
+                   const newFullName = (firstNameInput.value || "") + " " + (lastNameInput.value || "");
+
+
+                   // Cập nhật Tên
+                   nameDisplay.innerText = newFullName.trim() || "Chưa có tên";
+
+                   // SỬA LỖI: Giữ nguyên giá trị Phòng ban ban đầu
+                   positionDisplay.innerText = initialDepartment;
+
+
+                   showToast('Cập nhật thông tin thành công!');
+
+
+               } else if (data) {
+                   showToast('Lỗi: ' + (data.message || 'Có lỗi xảy ra khi lưu!'), false);
+               }
+           })
+           .catch(error => {
+               console.error('Lỗi AJAX:', error);
+               showToast('Lỗi kết nối hoặc xử lý. Vui lòng thử lại.', false);
+           })
+           .finally(() => {
+               saveButton.disabled = false;
+               saveButton.textContent = 'Lưu thông tin';
+           });
+       });
+   });
+
+
+</script>
+{% endblock %}

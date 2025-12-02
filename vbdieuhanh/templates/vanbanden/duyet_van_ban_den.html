@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% block title %}Văn bản đến{% endblock %}
+
+{% block content %}
+
+
+<style>
+        /* --- Global & Container Styles --- */
+       body {
+         font-family: 'Montserrat', sans-serif;
+         background-color: #b8def7;
+         display: flex;
+       }
+       .page-title {
+          /* Đổi màu chữ của tiêu đề ("Xem Văn bản đến") */
+          color: #2169ac; /* Ví dụ: Màu xanh dương */
+          font-size: 27px;
+          font-weight: bold;
+       }
+        .form-content {
+            padding: 15px; /* Thêm padding để nội dung không bị dính sát mép */
+            color: #2169ac;
+          }
+        /* Tab Trạng thái (Tất cả, Chưa xử lý...) */
+        .tab-bar {
+            /* Loại bỏ margin 15px để kéo dài tab-bar gần hết container */
+            border-bottom: 1px solid #ddd;
+            background-color: #f7f7f7; /* Nền nhạt cho khu vực tabs */
+            margin-bottom: 10px;
+            padding-bottom: 0;
+            border-radius: 4px 4px 0 0;
+        }
+        .tab-btn {
+            cursor: pointer;
+            border: none;
+            background-color: transparent;
+            font-weight: 600; /* Hơi đậm hơn */
+            font-size: 14px;
+            color: #2169ac; /* Màu xanh cho tab inactive */
+            transition: background-color 0.2s, border-bottom 0.2s;
+        }
+        .tab-btn.active {
+            color: black;
+            background-color: #fff; /* Tab active có nền trắng */
+            border-top: 1px solid #ddd;
+            border-left: 1px solid #ddd;
+            border-right: 1px solid #ddd;
+            border-bottom: 1px solid #fff; /* Tương phản với viền dưới tab-bar */
+            margin-bottom: 0px; /* Kéo tab xuống để che viền dưới tab-bar */
+            border-radius: 4px 4px 0 0;
+        }
+
+
+        /* --- CSS Cho Bảng Dữ Liệu --- */
+      .table {
+        background: #fff;
+        overflow: hidden;
+        font-size: 14px;
+      }
+
+
+      .table th {
+        background-color: #2169ac;
+        color: #fff;
+        text-align: center;
+      }
+
+
+      .table td {
+        text-align: center;
+      }
+
+    </style>
+
+
+
+<head>
+    <meta charset="UTF-8">
+    <title>Văn Bản Đến (Code Chung)</title>
+    <style>
+        /* CSS Cơ Bản cho Tab - Bạn có thể dùng lại styles.css từ ví dụ trước */
+        .tab-bar { margin: 20px 0; border-bottom: 2px solid #ddd; }
+        .tab-btn { padding: 10px 15px; cursor: pointer; border: none; background: transparent; font-weight: bold; }
+        .tab-btn.active { color: #007bff; border-bottom: 3px solid #007bff; }
+        #document-table { width: 100%; border-collapse: collapse; }
+        #document-table th, #document-table td { border: 1px solid #ddd; padding: 8px; }
+    </style>
+</head>
+
+<body>
+    <div class="form-content">
+       <h2 class="page-title">
+           <i class="fa-solid fa-arrow-left" onclick="history.back()"></i> Duyệt Văn bản đến
+       </h2>
+       <div class="divider mb-3"></div>
+
+    <div class="tab-bar">
+            <button class="tab-btn active" data-status="Tất cả">VB chờ duyệt</button>
+
+    </div>
+
+
+    <div class="table-container">
+        <table class="table table-bordered table-striped align-middle text-center" id="document-table">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nội dung</th>
+                <th>Ngày ban hành</th>
+                <th>Lãnh đạo phê duyệt</th>
+                <th>Độ khẩn</th>
+                <th>Nơi ban hành</th>
+                <th>Số ký hiệu</th>
+                <th>Loại văn bản</th>
+                <th>Người ký duyệt</th>
+                <th>Hạn trả lời</th>
+                <th>Trạng thái</th>
+            </tr>
+            </thead>
+
+        <tbody>
+                {% for doc in document_list %}
+            <tr onclick="window.location.href='{% url 'document_income_detail_router' pk=doc.DocumentIncomeID %}'">
+                 <td>{{ doc.DocumentIncomeID }}</td>
+                 <td>{{ doc.Abstract|truncatewords:8 }}</td>
+                 <td>{{ doc.IssuedDate|date:"d/m/Y" }}</td>
+                 <td>{{ doc.Leader }} </td>
+                 <td>{{ doc.Urgency }}</td>
+                 <td>{{ doc.IssuePlace }}</td>
+                 <td>{{ doc.Symbol }}</td>
+                 <td>{{ doc.DocumentType }}</td>
+                 <td>{{ doc.Signer }} </td>
+                 <td>{{ doc.ReplyDate|date:"d/m/Y" }}</td>
+                 <td >{{ doc.status }}</td>
+            </tr>
+
+                {% empty %}
+                <tr id="no-data"><td colspan="11">Không có văn bản nào.</td></tr>
+                {% endfor %}
+        </tbody>
+        </table>
+    </div>
+</body>
+{% endblock %}

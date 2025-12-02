@@ -1,0 +1,295 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+
+<!-- Khu vực CSS tùy chỉnh, đồng bộ hoàn toàn với VBĐ chờ cấp số -->
+<style>
+    /* 1. CSS Giao diện chung từ mẫu của bạn */
+    body, .content-wrapper {
+        background-color: #b8def7 !important; /* Nền xanh nhạt */
+        padding-top: 20px;
+    }
+
+    /* Tiêu đề trang chính */
+    .page-title {
+        font-family: 'Poppins', sans-serif;
+        color: #2169ac; /* Màu xanh đậm */
+        margin-bottom: 15px;
+        font-weight: 600;
+        font-size: 24px;
+        margin-top: 0;
+    }
+
+    /* Breadcrumb link color */
+    .breadcrumb a {
+        color: #2169ac;
+    }
+
+    /* Input và Select */
+    .form-control, .form-select {
+        padding: 8px 10px;
+        font-size: 14px;
+        border-radius: 4px;
+        border: 1px solid #ced4da;
+    }
+
+    /* 2. Style khối chính (Card) */
+    .card-list-wrapper {
+        border: none;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1) !important;
+        background-color: #fff; /* Nền trắng */
+        padding: 20px;
+    }
+
+    /* 3. Style Tabs */
+    .custom-tab-container .nav-link.active {
+        background-color: #2169ac !important; /* MÀU MỚI: #2169ac */
+        color: white !important;
+        border-color: #2169ac !important;
+    }
+    .custom-tab-container .nav-link {
+        background-color: #eee;
+        color: #000;
+        border: 1px solid #ccc;
+        border-bottom: none;
+        margin-right: 5px;
+        font-weight: bold;
+        padding: 8px 15px;
+        border-radius: 4px 4px 0 0;
+        text-decoration: none; /* Để loại bỏ gạch chân mặc định khi dùng <a> thay vì <button> */
+    }
+    .custom-tab-container {
+        margin-bottom: 0;
+        padding-left: 0;
+        border-bottom: 1px solid #ced4da;
+    }
+
+    /* 4. Header Bảng */
+    .table-custom-header thead {
+        background-color: #2169ac;
+        color: white;
+    }
+    .table-custom-header th {
+        text-transform: uppercase;
+        font-weight: 700;
+        font-size: 0.85rem;
+        text-align: center;
+        vertical-align: middle;
+    }
+    .table-custom-header td {
+        vertical-align: middle;
+        font-size: 14px;
+    }
+    .table-custom-header tbody tr:hover {
+        background-color: #e9f5ff;
+    }
+    .table-custom-header .badge {
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 5px 8px;
+        border-radius: 4px;
+    }
+
+    /* 5. Tiêu đề "THÔNG TIN CHÍNH" */
+    .info-title {
+        color: #2169ac !important;
+        font-weight: 700 !important;
+        font-size: 1.25rem;
+        margin-bottom: 15px;
+        margin-top: 10px;
+        border-bottom: 2px solid #2169ac;
+        padding-bottom: 5px;
+    }
+
+    /* 6. Nút Tìm */
+    .btn-tim {
+        background-color: #3498db !important;
+        border-color: #3498db !important;
+        color: white;
+        font-weight: 600;
+        padding: 8px 15px;
+        border-radius: 4px;
+    }
+    .btn-tim:hover {
+        background-color: #2980b9 !important;
+        border-color: #2980b9 !important;
+    }
+
+    /* 7. Điều chỉnh ô Ngày gửi (Date Picker) */
+    .date-range-group {
+        display: flex;
+        align-items: center;
+        width: 100%;
+    }
+    .date-range-group input {
+        border: 1px solid #ced4da;
+        padding: 8px 10px;
+        height: 38px;
+    }
+    /* Loại bỏ viền giữa 2 input */
+    .date-range-group input:first-child {
+        border-right: none;
+        border-radius: 4px 0 0 4px;
+    }
+    .date-range-group input:nth-child(2) {
+        border-radius: 0 4px 4px 0;
+        margin-left: -1px;
+    }
+    .date-range-group .input-icon {
+        padding: 8px 10px;
+        background-color: white;
+        border: 1px solid #ced4da;
+        border-left: none;
+        border-radius: 0 4px 4px 0;
+        cursor: pointer;
+        height: 38px;
+        margin-left: -1px;
+    }
+    .legend-footer {
+        font-size: 0.85rem;
+    }
+</style>
+
+<div class="content-wrapper">
+
+    <h2 class="page-title">VĂN BẢN ĐI</h2>
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item"><a href="{% url 'role_redirect' %}">Trang chủ</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'assign_symbol_out' %}">Cấp số văn bản đi</a></li>
+        <li class="breadcrumb-item active">VBĐ đã được cấp số</li>
+    </ol>
+
+    <div class="card-list-wrapper">
+
+        <ul class="nav nav-tabs custom-tab-container" id="myTab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <!-- Tab chờ cấp số: Trỏ về trang danh sách chờ cấp số -->
+                <a class="nav-link" id="cho-cap-so-tab" href="{% url 'assign_symbol_out' %}" role="tab" aria-controls="cho-cap-so" aria-selected="false">
+                    <i class="fas fa-hourglass-start me-2"></i> VBĐ chờ cấp số
+                </a>
+            </li>
+            <li class="nav-item" role="presentation">
+                <!-- Tab hiện tại: Đã được cấp số -->
+                <a class="nav-link active" id="da-cap-so-tab" href="{% url 'document_out_published_list' %}" role="tab" aria-controls="da-cap-so" aria-selected="true">
+                    <i class="fas fa-check-circle me-2"></i> VBĐ đã được cấp số
+                </a>
+            </li>
+        </ul>
+
+        <!-- Nội dung Tab Đã cấp số -->
+        <div class="tab-content pt-4" id="myTabContent">
+            <div class="tab-pane fade show active" id="da-cap-so" role="tabpanel" aria-labelledby="da-cap-so-tab">
+
+                <!-- Khu vực Bộ lọc: Đồng bộ với cấu trúc của VBĐ chờ cấp số -->
+                <form method="get" class="mb-4">
+                    <div class="row g-3 align-items-center">
+                        <!-- Labels -->
+                        <div class="col-md-3"><label for="id_symbol_filter" class="form-label">Số ký hiệu</label></div>
+                        <div class="col-md-2"><label for="id_urgency_filter" class="form-label">Cấp độ</label></div>
+                        <div class="col-md-4"><label for="date_range" class="form-label">Ngày gửi</label></div>
+                        <div class="col-md-1"></div>
+
+                        <!-- Inputs -->
+                        <div class="col-md-3">
+                            <input type="text" class="form-control" id="id_symbol_filter" name="Symbol" placeholder="Nhập Số Ký hiệu" value="{{ request.GET.Symbol }}">
+                        </div>
+
+                        <div class="col-md-2">
+                            <select class="form-select" id="id_urgency_filter" name="Urgency">
+                                <option value="all" {% if not request.GET.Urgency or request.GET.Urgency == 'all' %}selected{% endif %}>Tất cả</option>
+                                <option value="BT" {% if request.GET.Urgency == 'BT' %}selected{% endif %}>Bình thường</option>
+                                <option value="K" {% if request.GET.Urgency == 'K' %}selected{% endif %}>Khẩn</option>
+                                <option value="HT" {% if request.GET.Urgency == 'HT' %}selected{% endif %}>Hỏa tốc</option>
+                            </select>
+                        </div>
+
+                        <!-- Date Range Group -->
+                        <div class="col-md-4">
+                            <div class="date-range-group">
+                                <input type="text" class="form-control" id="id_start_date" name="start_date" placeholder="nn/mm/yyyy" onfocus="(this.type='date')" onblur="if(!this.value) this.type='text'" value="{{ request.GET.start_date }}" style="width: 45%;">
+
+                                <span style="padding: 0 5px; color: #888;">-</span>
+
+                                <input type="text" class="form-control" id="id_end_date" name="end_date" placeholder="nn/mm/yyyy" onfocus="(this.type='date')" onblur="if(!this.value) this.type='text'" value="{{ request.GET.end_date }}" style="width: 45%; border-right: none; border-radius: 0 0 0 0;">
+
+                                <span class="input-icon" onclick="document.querySelector('#id_end_date').focus();">
+                                    <i class="fas fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-1">
+                            <button type="submit" class="btn btn-tim w-100"><i class="fas fa-search"></i> Tìm</button>
+                        </div>
+                    </div>
+                </form>
+
+                <h5 class="mt-4 info-title">THÔNG TIN CHÍNH</h5>
+
+                <!-- Bảng Hiển thị Danh sách -->
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped align-middle table-custom-header">
+                        <thead>
+                            <tr>
+                                <th style="width: 5%;">STT</th>
+                                <th style="width: 10%;">Cấp độ</th>
+                                <th>Trích yếu</th>
+                                <th style="width: 15%;">Số ký hiệu</th>
+                                <th style="width: 15%;">Người gửi</th>
+                                <th style="width: 15%;">Ngày gửi</th>
+                                <th style="width: 10%;">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if documents_published %}
+                                {% for doc in documents_published %}
+                                <tr>
+                                    <td class="text-center">{{ forloop.counter }}</td>
+                                    <td class="text-center">
+                                        {% if doc.Urgency == 'HT' %}
+                                            <span class="badge" style="background-color: #dc3545;">★ HT</span>
+                                        {% elif doc.Urgency == 'K' %}
+                                            <span class="badge" style="background-color: #ffc107;">★ K</span>
+                                        {% else %}
+                                            <span class="badge" style="background-color: #28a745;">★ BT</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ doc.Abstract }}</td>
+                                    <td class="text-center">{{ doc.Symbol }}</td>
+                                    <td>{{ doc.Sender }}</td> <!-- Giả định có trường Sender -->
+                                    <td class="text-center">{{ doc.IssuedDate|date:"d/m/Y" }}</td>
+                                    <td class="text-center">
+                                        <!-- Nút Chi tiết -->
+                                        <a href="{% url 'detail_assign_symbol' doc.DocumentOutID %}" class="btn btn-sm btn-info">
+                                            <i class="fas fa-info-circle"></i> Chi tiết
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted">Không có văn bản đi nào đã được cấp số.</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Footer thông tin và Ghi chú -->
+                <div class="d-flex justify-content-between align-items-center mt-3 legend-footer">
+                    <span>Tìm thấy **{{ documents_published|length }}** kết quả trên 1 trang.</span>
+                    <span class="ms-4 text-muted">
+                        Cấp độ: <span style="color: #28a745;">◆ Bình thường</span> <span style="color: #ffc107;">◆ Khẩn</span> <span style="color: #dc3545;">◆ Hỏa tốc</span>
+                    </span>
+                </div>
+
+                <p class="text-muted mt-2 legend-footer">Ghi chú: Văn bản đã kí/số</p>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

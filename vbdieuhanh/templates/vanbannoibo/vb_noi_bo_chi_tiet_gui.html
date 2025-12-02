@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'role_redirect' %}">Trang chủ</a></li>
+                {# 🌟 ĐÃ SỬA: Thay 'vb_noi_bo_da_gui' bằng 'vb_noi_bo_da_gui_view' #}
+                <li class="breadcrumb-item"><a href="{% url 'vb_noi_bo_da_gui_view' %}">Văn bản nội bộ đã gửi</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Chi tiết</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<h2 class="mb-4">CHI TIẾT VĂN BẢN NỘI BỘ ĐÃ GỬI</h2>
+
+<div class="card shadow">
+    <div class="card-header bg-primary text-white">
+        <h4 class="mb-0">THÔNG TIN CHÍNH</h4>
+    </div>
+    <div class="card-body">
+        <div class="row mb-3">
+            {# SỬA: abstract -> trich_yeu #}
+            <p><strong>Trích yếu:</strong> {{ document.trich_yeu }}</p>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                {# SỬA: document_number -> so_hieu #}
+                <p class="mb-1"><strong>Số ký hiệu:</strong> {{ document.so_hieu|default:"(Chưa cấp số)" }}</p>
+            </div>
+            <div class="col-md-6 mb-3">
+                {# SỬA: get_document_level_display -> get_cap_do_display #}
+                <p class="mb-1"><strong>Cấp độ:</strong> {{ document.get_cap_do_display }}</p>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                {# SỬA: issuing_department -> phong_ban_ban_hanh #}
+                <p class="mb-1"><strong>Phòng ban ban hành:</strong> {{ document.phong_ban_ban_hanh }}</p>
+            </div>
+            <div class="col-md-6 mb-3">
+                {# SỬA: receiving_department -> phong_ban_nhan #}
+                <p class="mb-1"><strong>Phòng ban nhận:</strong> {{ document.phong_ban_nhan }}</p>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                {# Thêm trường Người ký văn bản #}
+                <p class="mb-1"><strong>Người ký:</strong> {{ document.nguoi_ky_van_ban }}</p>
+            </div>
+            <div class="col-md-6 mb-3">
+                {# Thêm trường Nơi lưu bản chính #}
+                <p class="mb-1"><strong>Nơi lưu bản chính:</strong> {{ document.noi_luu_ban_chinh }}</p>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                {# SỬA: date_sent -> ngay_gui #}
+                <p class="mb-1"><strong>Ngày gửi:</strong> {{ document.ngay_gui|date:"d/m/Y H:i" }}</p>
+            </div>
+            <div class="col-md-6 mb-3">
+                {# SỬA: sender -> nguoi_gui #}
+                <p class="mb-1"><strong>Người gửi:</strong> {{ document.nguoi_gui.get_full_name|default:document.nguoi_gui.username }}</p>
+            </div>
+        </div>
+
+        <hr>
+<div class="d-flex justify-content-start">
+            {# SỬA: attached_file -> file_dinh_kem #}
+            {% if document.file_dinh_kem %}
+                <a href="{{ document.file_dinh_kem.url }}" target="_blank" class="btn btn-success me-3">
+                    <i class="fa-solid fa-file-pdf"></i> Xem File
+                </a>
+            {% else %}
+                <button class="btn btn-secondary me-3" disabled>
+                    <i class="fa-solid fa-file-circle-xmark"></i> Không có File đính kèm
+                </button>
+            {% endif %}
+
+            {# Bạn có thể thêm các nút Tác vụ khác nếu cần, ví dụ: Xóa, Sửa... #}
+        </div>
+    </div>
+</div>
+{% endblock %}
